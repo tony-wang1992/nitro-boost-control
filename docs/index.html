@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITRO-BOOST // APEX N₂O COCKPIT — 跨平台车载全息氮气座舱</title>
+  <meta name="description" content="零 Xcode、零 Android Studio，纯 Python 手写 ARM64 Mach-O 与 Dalvik DEX 编译器打造的 iOS CarPlay / TrollStore / Android 车机全息氮气加速座舱。" />
+  <style>
+    :root {
+      --bg: #05080c;
+      --bg-deep: #020406;
+      --panel: rgba(13, 21, 31, 0.86);
+      --card: rgba(17, 27, 39, 0.82);
+      --border: rgba(0, 229, 255, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --pri: #00e5ff;
+      --sec: #00ffb2;
+      --hot: #ff5526;
+      --amber: #ffc233;
+      --txt: #eef7ff;
+      --sub: #8ba8bf;
+      --muted: #557087;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(0, 229, 255, 0.12), transparent 45%),
+                  radial-gradient(circle at 85% 15%, rgba(255, 85, 38, 0.10), transparent 40%),
+                  linear-gradient(180deg, #060a10 0%, #030508 100%);
+      color: var(--txt);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle cyber grid background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 8, 12, 0.78);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pri);
+      box-shadow: 0 0 12px var(--pri);
+    }
+    .brand span { color: var(--pri); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+      color: var(--sub);
+    }
+    .nav-links a:hover { color: var(--pri); }
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(0, 229, 255, 0.10);
+      color: var(--pri);
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .nav-cta:hover {
+      background: var(--pri);
+      color: #03070b;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 56px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 255, 178, 0.35);
+      background: rgba(0, 255, 178, 0.08);
+      color: var(--sec);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      margin-bottom: 18px;
+      background: linear-gradient(90deg, #ffffff 0%, #00e5ff 52%, #ff5526 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto 34px;
+      font-size: 1.08rem;
+      color: var(--sub);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #00e5ff, #00ffb2);
+      color: #041016;
+      box-shadow: 0 8px 28px rgba(0, 229, 255, 0.28);
+    }
+    .btn-hot {
+      background: linear-gradient(135deg, #ff5526, #ff8a26);
+      color: #fff;
+      box-shadow: 0 8px 28px rgba(255, 85, 38, 0.30);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--txt);
+    }
+    .btn-ghost:hover { background: rgba(0, 229, 255, 0.10); }
+
+    /* Stats strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 18px 14px;
+    }
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--pri);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--sub);
+      margin-top: 4px;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .section-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .section-tag {
+      color: var(--pri);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .section-head p {
+      color: var(--sub);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Interactive Demo Frame */
+    .demo-shell {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .demo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(8, 13, 20, 0.95);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .demo-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--sub);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: rgba(0, 229, 255, 0.15);
+      border-color: var(--pri);
+      color: var(--pri);
+    }
+    .demo-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 420px;
+      background: #030507;
+    }
+    .demo-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Downloads */
+    .dl-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .dl-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .dl-card:hover {
+      border-color: var(--border);
+      transform: translateY(-3px);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+    .b-and { background: rgba(61, 220, 132, 0.16); color: #3ddc84; }
+    .b-ios { background: rgba(0, 229, 255, 0.16); color: #00e5ff; }
+    .b-jb  { background: rgba(255, 194, 51, 0.16); color: #ffc233; }
+    .dl-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .dl-meta {
+      font-size: 0.85rem;
+      color: var(--sub);
+    }
+    .dl-meta code {
+      color: var(--pri);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid var(--border);
+      color: var(--pri);
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+    .dl-btn:hover {
+      background: var(--pri);
+      color: #03070b;
+    }
+
+    /* Architecture cards */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .arch-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .arch-icon {
+      font-size: 1.7rem;
+      margin-bottom: 12px;
+    }
+    .arch-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: var(--txt);
+    }
+    .arch-card p {
+      font-size: 0.88rem;
+      color: var(--sub);
+    }
+
+    /* Code block */
+    .code-box {
+      background: #070b11;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 20px 22px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      color: #bfefff;
+      line-height: 1.7;
+    }
+    .code-box .c { color: #5b7891; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-soft);
+      padding: 36px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--pri); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .demo-frame-wrap { aspect-ratio: 4 / 3; min-height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        NITRO-BOOST <span>// APEX OS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#preview">在线演示</a>
+        <a href="#downloads">安装包下载</a>
+        <a href="#architecture">纯 Python 架构</a>
+        <a href="#build">源码构建</a>
+        <a class="nav-cta" href="https://github.com/tony-wang1992/nitro-boost-control" target="_blank" rel="noopener">GitHub 源码</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="pill">⚡ ZERO XCODE · ZERO ANDROID STUDIO · PURE PYTHON COMPILER</div>
+        <h1>超跑全息氮气加速座舱</h1>
+        <p>
+          一套横跨 <strong>iOS CarPlay / TrollStore / 越狱</strong> 与 <strong>Android 车机（传祺二代 GS8 14.6" ADiGO）</strong> 的赛博氮气加速 HUD 系统。所有原生 IPA、TIPA、DEB 与已签名 APK 均由纯 Python 手写编译器直接生成。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="demo-v2.html" target="_blank">🔥 全屏体验 APEX OS v2.0</a>
+          <a class="btn btn-hot" href="#downloads">⬇️ 下载 IPA / APK 安装包</a>
+          <a class="btn btn-ghost" href="demo-v1.html" target="_blank">🚀 体验经典 CTRL v1.4</a>
+          <a class="btn btn-ghost" href="https://github.com/tony-wang1992/nitro-boost-control" target="_blank" rel="noopener">📂 查看源代码</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-val">0 SDK</div>
+            <div class="stat-label">无需 Xcode / Android Studio</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">12 包</div>
+            <div class="stat-label">IPA / TIPA / DEB / APK 全覆盖</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">40–90 KB</div>
+            <div class="stat-label">极致轻量原生二进制封装</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">v1 + v2</div>
+            <div class="stat-label">双版本座舱与双签名校验</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Preview -->
+    <section id="preview">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">LIVE COCKPIT PREVIEW</div>
+          <h2>在线实时座舱预览</h2>
+          <p>无需安装，直接在浏览器内切换体验两代座舱界面与实时交互动效。</p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-bar">
+            <div class="demo-tabs">
+              <button class="tab-btn active" onclick="switchDemo('v2', this)">🔥 APEX N₂O OS v2.0</button>
+              <button class="tab-btn" onclick="switchDemo('v1', this)">⚡ NITRO-BOOST CTRL v1.4</button>
+            </div>
+            <a id="demoOpenBtn" class="tab-btn" href="demo-v2.html" target="_blank">↗ 新窗口全屏打开</a>
+          </div>
+          <div class="demo-frame-wrap">
+            <iframe id="demoFrame" src="demo-v2.html" title="Nitro Cockpit Live Preview" allow="autoplay; geolocation"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloads -->
+    <section id="downloads">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">RELEASE ARTIFACTS</div>
+          <h2>成品包一键下载</h2>
+          <p>按你的设备平台选择对应安装包，全部托管于 GitHub Releases v2.0.4。</p>
+        </div>
+
+        <div class="dl-tabs">
+          <button class="tab-btn active" onclick="filterDl('all', this)">全部平台 (12)</button>
+          <button class="tab-btn" onclick="filterDl('android', this)">🤖 Android 车机 / 手机 (2)</button>
+          <button class="tab-btn" onclick="filterDl('ios', this)">🍎 iOS CarPlay 自签 (2)</button>
+          <button class="tab-btn" onclick="filterDl('jb', this)">🔓 iOS 巨魔 / 越狱 (8)</button>
+        </div>
+
+        <div class="dl-grid" id="dlGrid">
+          <!-- Android -->
+          <div class="dl-card" data-cat="android">
+            <div>
+              <span class="badge b-and">ANDROID · v1+v2 已签名</span>
+              <h3>NitroApex-OS-v2.0-GS8.apk</h3>
+              <p class="dl-meta">APEX 超跑全息氮气座舱 v2.0.4<br/>包名：<code>com.antigravity.nitroapex.gs8</code><br/>适配广汽传祺二代 GS8 14.6" 车机 &amp; Android 7–15</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroApex-OS-v2.0-GS8.apk">⬇️ 下载 APK (62 KB)</a>
+          </div>
+
+          <div class="dl-card" data-cat="android">
+            <div>
+              <span class="badge b-and">ANDROID · v1+v2 已签名</span>
+              <h3>NitroBoost-CTRL-v1.4-GS8.apk</h3>
+              <p class="dl-meta">经典氮气加速控制台 v1.4.4<br/>包名：<code>com.antigravity.nitroboost.gs8</code><br/>横屏沉浸全屏 + 屏幕常亮 + GPS 自动授权</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroBoost-CTRL-v1.4-GS8.apk">⬇️ 下载 APK (40 KB)</a>
+          </div>
+
+          <!-- iOS Unsigned -->
+          <div class="dl-card" data-cat="ios">
+            <div>
+              <span class="badge b-ios">iOS CARPLAY · 自签版</span>
+              <h3>NitroApex-OS-v2.0-CarPlay-Unsigned.ipa</h3>
+              <p class="dl-meta">APEX v2.0 未签名加固 IPA<br/>预留 <code>0x8000 __LINKEDIT</code> 避免自签闪退，支持 ESign / AltStore / Sideloadly</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroApex-OS-v2.0-CarPlay-Unsigned.ipa">⬇️ 下载 IPA (87 KB)</a>
+          </div>
+
+          <div class="dl-card" data-cat="ios">
+            <div>
+              <span class="badge b-ios">iOS CARPLAY · 自签版</span>
+              <h3>NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa</h3>
+              <p class="dl-meta">CTRL v1.4 未签名加固 IPA<br/>兼容 iOS 14–18+，动态加载 <code>CarPlay.framework</code></p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa">⬇️ 下载 IPA (48 KB)</a>
+          </div>
+
+          <!-- TrollStore & Jailbreak -->
+          <div class="dl-card" data-cat="jb">
+            <div>
+              <span class="badge b-jb">TROLLSTORE · 巨魔商店</span>
+              <h3>NitroApex-OS-v2.0-iPhoneX-TrollStore.tipa</h3>
+              <p class="dl-meta">APEX v2.0 巨魔永久安装版，内置 XML + DER 双格式 <code>carplay-maps</code> 权限</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroApex-OS-v2.0-iPhoneX-TrollStore.tipa">⬇️ 下载 TIPA (88 KB)</a>
+          </div>
+
+          <div class="dl-card" data-cat="jb">
+            <div>
+              <span class="badge b-jb">TROLLSTORE · 巨魔商店</span>
+              <h3>NitroBoost-CTRL-v1.4-iPhoneX-TrollStore.tipa</h3>
+              <p class="dl-meta">CTRL v1.4 巨魔永久安装版，导入 TrollStore 即可永久使用</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroBoost-CTRL-v1.4-iPhoneX-TrollStore.tipa">⬇️ 下载 TIPA (49 KB)</a>
+          </div>
+
+          <div class="dl-card" data-cat="jb">
+            <div>
+              <span class="badge b-jb">ROOTLESS 越狱 · DEB</span>
+              <h3>NitroApex-OS-v2.0-iPhoneX-JB-rootless.deb</h3>
+              <p class="dl-meta">适配 Dopamine / palera1n rootless 无根越狱（<code>/var/jb/Applications</code>）</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroApex-OS-v2.0-iPhoneX-JB-rootless.deb">⬇️ 下载 Rootless DEB</a>
+          </div>
+
+          <div class="dl-card" data-cat="jb">
+            <div>
+              <span class="badge b-jb">ROOTFUL 越狱 · DEB</span>
+              <h3>NitroApex-OS-v2.0-iPhoneX-JB-rootful.deb</h3>
+              <p class="dl-meta">适配 checkra1n / unc0ver / Taurine 有根越狱（<code>/Applications</code>）</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroApex-OS-v2.0-iPhoneX-JB-rootful.deb">⬇️ 下载 Rootful DEB</a>
+          </div>
+
+          <div class="dl-card" data-cat="jb">
+            <div>
+              <span class="badge b-jb">ROOTLESS 越狱 · DEB</span>
+              <h3>NitroBoost-CTRL-v1.4-iPhoneX-JB-rootless.deb</h3>
+              <p class="dl-meta">CTRL v1.4 无根越狱 Debian 安装包，安装后自动刷新图标缓存</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroBoost-CTRL-v1.4-iPhoneX-JB-rootless.deb">⬇️ 下载 Rootless DEB</a>
+          </div>
+
+          <div class="dl-card" data-cat="jb">
+            <div>
+              <span class="badge b-jb">ROOTFUL 越狱 · DEB</span>
+              <h3>NitroBoost-CTRL-v1.4-iPhoneX-JB-rootful.deb</h3>
+              <p class="dl-meta">CTRL v1.4 有根越狱 Debian 安装包</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroBoost-CTRL-v1.4-iPhoneX-JB-rootful.deb">⬇️ 下载 Rootful DEB</a>
+          </div>
+
+          <div class="dl-card" data-cat="jb">
+            <div>
+              <span class="badge b-jb">越狱 IPA · APPSYNC</span>
+              <h3>NitroApex-OS-v2.0-iPhoneX-JB.ipa</h3>
+              <p class="dl-meta">APEX v2.0 Ad-Hoc 伪签名越狱 IPA，支持 Filza / AppSync Unified 直接安装</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroApex-OS-v2.0-iPhoneX-JB.ipa">⬇️ 下载 JB IPA</a>
+          </div>
+
+          <div class="dl-card" data-cat="jb">
+            <div>
+              <span class="badge b-jb">越狱 IPA · APPSYNC</span>
+              <h3>NitroBoost-CTRL-v1.4-iPhoneX-JB.ipa</h3>
+              <p class="dl-meta">CTRL v1.4 Ad-Hoc 伪签名越狱 IPA，支持 Filza / AppSync Unified 直接安装</p>
+            </div>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.4/NitroBoost-CTRL-v1.4-iPhoneX-JB.ipa">⬇️ 下载 JB IPA</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Architecture -->
+    <section id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">UNDER THE HOOD</div>
+          <h2>纯 Python 零依赖原生编译技术</h2>
+          <p>彻底摆脱数 GB 的 Xcode 与 Android Studio，数百行 Python 直接输出符合系统内核规范的原生二进制。</p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-card">
+            <div class="arch-icon">🧬</div>
+            <h3>手写 ARM64 汇编器与 Mach-O 链接器</h3>
+            <p><code>build_carplay_ipas.py</code> 直接编码 ARM64 指令集、ObjC 运行时类表、dyld4 绑定与重定位表，并动态加载 CarPlay.framework。</p>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon">🔐</div>
+            <h3>Apple Ad-Hoc XML + DER 双签名</h3>
+            <p><code>build_jailbreak_packages.py</code> 生成 CodeDirectory v2.4.0、4KB 页 SHA-256 哈希以及 CoreEntitlements ASN.1 DER 权限块。</p>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon">🤖</div>
+            <h3>纯 Python Dalvik DEX v035 编译器</h3>
+            <p><code>build_android_apks.py</code> 编译 <code>MainActivity</code> 与 <code>GeoChromeClient</code> 字节码，原生支持全屏沉浸、常亮唤醒与 GPS 自动授权。</p>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon">🛡️</div>
+            <h3>APK v1 + v2 完整签名与对齐</h3>
+            <p>内置二进制 AXML/ARSC 编码器与 4 字节对齐打包器，同时完成 JAR SHA-256（v1）与 RSA-2048（v2）双重签名。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Build from source -->
+    <section id="build">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">BUILD FROM SOURCE</div>
+          <h2>三步从源码一键重编译</h2>
+          <p>在 Windows / macOS / Linux 任意平台，只需 Python 3.10+ 即可重新生成所有 iOS 与 Android 安装包。</p>
+        </div>
+
+        <div class="code-box">
+<span class="c"># 1. 克隆完整源码仓库</span>
+git clone https://github.com/tony-wang1992/nitro-boost-control.git
+cd nitro-boost-control
+
+<span class="c"># 2. 安装轻量依赖（仅 Android APK 签名需要 cryptography）</span>
+pip install -r requirements.txt
+
+<span class="c"># 3. 一键编译并验证全部 iOS IPA / TIPA / DEB 与 Android APK</span>
+python build_carplay_ipas.py &amp;&amp; python verify_ipas.py
+python build_jailbreak_packages.py
+python build_android_apks.py &amp;&amp; python verify_apks.py
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>NITRO-BOOST // APEX N₂O COCKPIT · MIT Open Source · Hosted on <a href="https://github.com/tony-wang1992/nitro-boost-control" target="_blank" rel="noopener">GitHub</a></p>
+    </div>
+  </footer>
+
+  <script>
+    function switchDemo(ver, btn) {
+      const frame = document.getElementById('demoFrame');
+      const openBtn = document.getElementById('demoOpenBtn');
+      const target = ver === 'v2' ? 'demo-v2.html' : 'demo-v1.html';
+      frame.src = target;
+      openBtn.href = target;
+      document.querySelectorAll('.demo-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function filterDl(cat, btn) {
+      document.querySelectorAll('.dl-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#dlGrid .dl-card').forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

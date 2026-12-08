@@ -1,0 +1,3519 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cyber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>NITRO-BOOST // CTRL v1.4 — 氮气加速控制台</title>
+  <style>
+    :root {
+      /* 基础暗场座舱层级 */
+      --bg: #070a0d;
+      --bg-deep: #030507;
+      --bg-frame-a: #0d141d;
+      --bg-frame-b: #070b10;
+      --bg-card-a: #111a25;
+      --bg-card-b: #090e15;
+      --bg-elev-a: #121d2a;
+      --bg-elev-b: #090f17;
+      --bg-input: #05090d;
+      --bg-track: #050a0f;
+      --backdrop: rgba(2, 5, 9, 0.78);
+      --grid-line: rgba(0, 229, 255, 0.032);
+      --scan-line: rgba(255, 255, 255, 0.014);
+
+      /* 主霓虹色 (默认 CYBER 青) */
+      --neon: #00e5ff;
+      --neon-faint: rgba(0, 229, 255, 0.07);
+      --neon-soft: rgba(0, 229, 255, 0.16);
+      --neon-mid: rgba(0, 229, 255, 0.38);
+      --neon-strong: rgba(0, 229, 255, 0.75);
+
+      /* 状态翠绿 */
+      --neon2: #00ffb2;
+      --neon2-soft: rgba(0, 255, 178, 0.15);
+      --neon2-mid: rgba(0, 255, 178, 0.38);
+
+      /* 推进烈焰橙红 */
+      --hot: #ff5c2e;
+      --hot-faint: rgba(255, 92, 46, 0.08);
+      --hot-soft: rgba(255, 92, 46, 0.20);
+      --hot-mid: rgba(255, 92, 46, 0.46);
+      --hot-strong: rgba(255, 92, 46, 0.82);
+      --hot-flash: rgba(255, 68, 30, 0.50);
+
+      /* 警告琥珀黄 */
+      --warn: #ffc83b;
+      --warn-soft: rgba(255, 200, 59, 0.16);
+      --warn-mid: rgba(255, 200, 59, 0.44);
+
+      /* 耗尽红 & 低温冰蓝 */
+      --danger: #ff3358;
+      --danger-soft: rgba(255, 51, 88, 0.18);
+      --danger-mid: rgba(255, 51, 88, 0.48);
+      --cryo: #7ee8ff;
+      --cryo-soft: rgba(126, 232, 255, 0.18);
+      --cryo-mid: rgba(126, 232, 255, 0.50);
+
+      /* 文本与精致描边 */
+      --txt: #ebf6ff;
+      --txt-sub: #8faac0;
+      --txt-muted: #4d6579;
+      --line: rgba(0, 229, 255, 0.20);
+      --line-dim: rgba(143, 170, 192, 0.14);
+      --line-faint: rgba(143, 170, 192, 0.07);
+      --glass-a: rgba(255, 255, 255, 0.15);
+      --glass-b: rgba(255, 255, 255, 0.02);
+      --glass-edge: rgba(255, 255, 255, 0.06);
+      --tick-line: rgba(235, 246, 255, 0.22);
+      --led-off: rgba(143, 170, 192, 0.13);
+      --shadow-deep: rgba(0, 0, 0, 0.74);
+
+      /* 安全区内距探测 */
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+
+      /* 字体 */
+      --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+      --sans: 'Cascadia Code', 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+    }
+
+    html[data-theme="apex"] {
+      --neon: #ff2e63;
+      --neon-faint: rgba(255, 46, 99, 0.08);
+      --neon-soft: rgba(255, 46, 99, 0.17);
+      --neon-mid: rgba(255, 46, 99, 0.40);
+      --neon-strong: rgba(255, 46, 99, 0.78);
+      --hot: #ffb703;
+      --hot-faint: rgba(255, 183, 3, 0.09);
+      --hot-soft: rgba(255, 183, 3, 0.22);
+      --hot-mid: rgba(255, 183, 3, 0.48);
+      --hot-strong: rgba(255, 183, 3, 0.84);
+      --hot-flash: rgba(255, 160, 16, 0.46);
+      --line: rgba(255, 46, 99, 0.22);
+      --grid-line: rgba(255, 46, 99, 0.032);
+    }
+
+    html[data-theme="matrix"] {
+      --neon: #00ff9d;
+      --neon-faint: rgba(0, 255, 157, 0.07);
+      --neon-soft: rgba(0, 255, 157, 0.16);
+      --neon-mid: rgba(0, 255, 157, 0.38);
+      --neon-strong: rgba(0, 255, 157, 0.75);
+      --neon2: #38f9ff;
+      --neon2-soft: rgba(56, 249, 255, 0.16);
+      --neon2-mid: rgba(56, 249, 255, 0.38);
+      --line: rgba(0, 255, 157, 0.20);
+      --grid-line: rgba(0, 255, 157, 0.03);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--txt);
+      font-family: var(--sans);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 10%, var(--neon-faint) 0%, transparent 62%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 50%, var(--bg-deep) 100%);
+      background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 2px,
+        var(--scan-line) 3px
+      );
+    }
+
+    /* 探针：用于 JS 精确读取 iPhone 灵动岛安全区像素值 */
+    #safeProbe {
+      position: fixed;
+      top: var(--safe-t);
+      right: var(--safe-r);
+      bottom: var(--safe-b);
+      left: var(--safe-l);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    #fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .flash {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 56% 44%, var(--hot-flash) 0%, var(--hot-soft) 44%, transparent 76%);
+    }
+
+    .flash.on {
+      animation: fl 0.45s ease-out forwards;
+    }
+
+    @keyframes fl {
+      0%   { opacity: 0.96; transform: scale(0.97); }
+      28%  { opacity: 0.74; transform: scale(1.01); }
+      100% { opacity: 0; transform: scale(1.05); }
+    }
+
+    /* ==================== 固定横屏自适应缩放舞台 ==================== */
+    .stage-anchor {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 2;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* 主容器 FRAME：固定横屏黄金画布，任何比例绝不换行、绝不挤压裁切 */
+    .frame {
+      position: relative;
+      width: 940px;
+      height: 452px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 82% 18%, var(--neon-faint) 0%, transparent 48%),
+        linear-gradient(155deg, var(--bg-frame-a) 0%, var(--bg-frame-b) 100%);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 16px 11px;
+      box-shadow:
+        0 22px 60px var(--shadow-deep),
+        0 0 32px var(--neon-faint),
+        inset 0 1px 0 var(--glass-a),
+        inset 0 0 0 1px var(--line-faint);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .frame::before,
+    .frame::after {
+      content: '';
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+      transition: border-color 0.25s ease, filter 0.25s ease;
+      filter: drop-shadow(0 0 7px var(--neon));
+    }
+
+    .frame::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2.5px solid var(--neon);
+      border-left: 2.5px solid var(--neon);
+      border-top-left-radius: 16px;
+    }
+
+    .frame::after {
+      right: -1px;
+      bottom: -1px;
+      border-right: 2.5px solid var(--neon);
+      border-bottom: 2.5px solid var(--neon);
+      border-bottom-right-radius: 16px;
+    }
+
+    .frame.boosted {
+      border-color: var(--hot-mid);
+      box-shadow:
+        0 24px 70px var(--shadow-deep),
+        0 0 46px var(--hot-soft),
+        inset 0 0 28px var(--hot-faint);
+      animation: shake 0.13s infinite;
+    }
+
+    .frame.boosted::before,
+    .frame.boosted::after {
+      border-color: var(--hot);
+      filter: drop-shadow(0 0 9px var(--hot));
+    }
+
+    @keyframes shake {
+      0%   { transform: translate(0, 0); }
+      25%  { transform: translate(-1.2px, 0.8px); }
+      50%  { transform: translate(1.1px, -0.9px); }
+      75%  { transform: translate(-0.9px, -0.7px); }
+      100% { transform: translate(0.8px, 0.9px); }
+    }
+
+    /* 纯净矢量 HUD 图标通用样式 */
+    .hud-ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ==================== 3. HEADER (固定 38px) ==================== */
+    .hdr {
+      height: 38px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line-dim);
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .hdr::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--neon) 0%, transparent 100%);
+      box-shadow: 0 0 8px var(--neon);
+    }
+
+    .frame.boosted .hdr::after {
+      width: 240px;
+      background: linear-gradient(90deg, var(--hot) 0%, transparent 100%);
+      box-shadow: 0 0 10px var(--hot);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: var(--txt);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon2);
+      box-shadow: 0 0 10px var(--neon2);
+      animation: blink 1.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .frame.boosted .dot {
+      background: var(--hot);
+      box-shadow: 0 0 13px var(--hot);
+      animation-duration: 0.4s;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.26; transform: scale(0.8); }
+    }
+
+    .brand b {
+      color: var(--neon);
+      font-weight: 800;
+      text-shadow: 0 0 12px var(--neon-mid);
+    }
+
+    .brand .ver {
+      color: var(--txt-sub);
+    }
+
+    .brand .chem {
+      color: var(--txt-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #clock {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.1em;
+      color: var(--txt-sub);
+      margin-right: 2px;
+    }
+
+    #status {
+      appearance: none;
+      background: var(--neon-soft);
+      color: var(--neon);
+      border: 1px solid var(--neon-mid);
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--neon-soft);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    #status.st-standby {
+      background: var(--neon-soft);
+      color: var(--neon);
+      border-color: var(--neon-mid);
+      box-shadow: 0 0 13px var(--neon-soft);
+    }
+
+    #status.st-arming {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: var(--warn-mid);
+      box-shadow: 0 0 16px var(--warn-soft);
+    }
+
+    #status.st-boosting {
+      background: var(--hot-soft);
+      color: var(--hot);
+      border-color: var(--hot);
+      box-shadow: 0 0 20px var(--hot-mid);
+    }
+
+    #status.st-refilling {
+      background: var(--neon2-soft);
+      color: var(--neon2);
+      border-color: var(--neon2-mid);
+      box-shadow: 0 0 16px var(--neon2-soft);
+    }
+
+    #status.st-cooldown {
+      background: var(--cryo-soft);
+      color: var(--cryo);
+      border-color: var(--cryo-mid);
+      box-shadow: 0 0 16px var(--cryo-soft);
+    }
+
+    #status.st-out {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-mid);
+      box-shadow: 0 0 15px var(--danger-soft);
+    }
+
+    .icon-btn,
+    .gear-btn {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--line-dim);
+      background: var(--bg-card-b);
+      color: var(--txt-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover,
+    .gear-btn:hover {
+      border-color: var(--neon-mid);
+      color: var(--neon);
+    }
+
+    .icon-btn.on {
+      border-color: var(--neon2-mid);
+      color: var(--neon2);
+      background: var(--neon2-soft);
+    }
+
+    .gear-btn.on {
+      background: var(--neon-soft);
+      border-color: var(--neon);
+      color: var(--neon);
+      box-shadow: 0 0 14px var(--neon-soft);
+      transform: rotate(38deg);
+    }
+
+    /* ==================== 4. SETTINGS 设置面板 ==================== */
+    .backdrop {
+      position: fixed;
+      inset: -100vh -100vw;
+      z-index: 20;
+      background: var(--backdrop);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings {
+      position: absolute;
+      top: 48px;
+      right: 16px;
+      width: 396px;
+      max-height: calc(100% - 60px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 25;
+      background: linear-gradient(165deg, var(--bg-elev-a) 0%, var(--bg-elev-b) 100%);
+      border: 1px solid var(--neon-mid);
+      border-radius: 13px;
+      padding: 13px 15px 14px;
+      box-shadow:
+        0 26px 60px var(--shadow-deep),
+        0 0 28px var(--neon-soft);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .settings.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .set-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--neon);
+    }
+
+    .set-close {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--line-dim);
+      color: var(--txt-sub);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .set-close:hover {
+      color: var(--hot);
+      border-color: var(--hot-mid);
+    }
+
+    .set-section {
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--line-dim);
+    }
+
+    .set-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .sec-title {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
+      color: var(--txt-sub);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .seg-group.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      appearance: none;
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      border-radius: 7px;
+      padding: 6px 6px;
+      color: var(--txt-sub);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .seg-btn small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--txt-muted);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .seg-btn.on {
+      background: var(--neon-soft);
+      border-color: var(--neon);
+      color: var(--neon);
+      box-shadow: 0 0 11px var(--neon-soft);
+    }
+
+    .seg-btn.on small {
+      color: var(--neon);
+    }
+
+    .seg-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4.5px 0;
+    }
+
+    .set-lbl {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .set-lbl span {
+      font-size: 12px;
+      color: var(--txt);
+      font-weight: 600;
+    }
+
+    .set-lbl small {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--txt-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 27px;
+      height: 27px;
+      border-radius: 6px;
+      border: 1px solid var(--line-dim);
+      background: var(--bg-input);
+      color: var(--neon);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .num-inp {
+      width: 64px;
+      height: 27px;
+      border-radius: 6px;
+      border: 1px solid var(--line-dim);
+      background: var(--bg-input);
+      color: var(--txt);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .num-inp::-webkit-outer-spin-button,
+    .num-inp::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .inp-unit {
+      width: 34px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--txt-sub);
+    }
+
+    .switch-btn {
+      appearance: none;
+      min-width: 92px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-dim);
+      background: var(--bg-input);
+      color: var(--txt-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .switch-btn.on {
+      background: var(--neon2-soft);
+      border-color: var(--neon2-mid);
+      color: var(--neon2);
+    }
+
+    .tip {
+      margin-top: 5px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--txt-muted);
+    }
+
+    .val-tip {
+      margin-top: 4px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--neon2);
+    }
+
+    .val-tip.has-warn {
+      color: var(--warn);
+      border-color: var(--warn-mid);
+      background: var(--warn-soft);
+    }
+
+    .reset-btn {
+      margin-top: 9px;
+      width: 100%;
+      height: 32px;
+      appearance: none;
+      border-radius: 7px;
+      border: 1px dashed var(--line);
+      background: transparent;
+      color: var(--txt-sub);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    /* ==================== 2. MAIN GRID (精确 336px 高度预算，零溢出) ==================== */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      margin: 8px 0;
+      display: grid;
+      grid-template-columns: 274px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    /* ==================== 5. 拟真碳纤气瓶卡片区 ==================== */
+    .bottles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .bottle-card {
+      position: relative;
+      background: linear-gradient(180deg, var(--bg-card-a) 0%, var(--bg-card-b) 100%);
+      border: 1px solid var(--line-dim);
+      border-radius: 12px;
+      padding: 10px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .bottle-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 2px;
+      background: transparent;
+      transition: all 0.25s ease;
+    }
+
+    .bottle-card.active {
+      border-color: var(--neon);
+      box-shadow: 0 0 22px var(--neon-soft), inset 0 0 16px var(--neon-faint);
+    }
+
+    .bottle-card.active::before {
+      background: var(--neon);
+      box-shadow: 0 0 10px var(--neon);
+    }
+
+    .frame.boosted .bottle-card.active {
+      border-color: var(--hot);
+      box-shadow: 0 0 26px var(--hot-soft), inset 0 0 16px var(--hot-faint);
+    }
+
+    .frame.boosted .bottle-card.active::before {
+      background: var(--hot);
+      box-shadow: 0 0 12px var(--hot);
+    }
+
+    .bottle-card.filling {
+      border-color: var(--neon2-mid);
+      box-shadow: 0 0 18px var(--neon2-soft);
+    }
+
+    .bottle-card.empty {
+      opacity: 0.42;
+      filter: saturate(0.22);
+    }
+
+    .b-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-family: var(--mono);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .b-head .tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--txt);
+      white-space: nowrap;
+    }
+
+    .b-head .bstate {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      background: var(--neon2-soft);
+      color: var(--neon2);
+      border: 1px solid var(--neon2-mid);
+      white-space: nowrap;
+    }
+
+    .b-head .bstate.flowing {
+      background: var(--hot-soft);
+      color: var(--hot);
+      border-color: var(--hot-mid);
+    }
+
+    .b-head .bstate.arming {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: var(--warn-mid);
+    }
+
+    .b-head .bstate.filling {
+      background: var(--neon-soft);
+      color: var(--neon);
+      border-color: var(--neon-mid);
+    }
+
+    .b-head .bstate.empty {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-mid);
+    }
+
+    .bottle-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: stretch;
+      padding: 2px 4px 0;
+    }
+
+    .valve-head {
+      width: 26%;
+      height: 6px;
+      flex-shrink: 0;
+      border-radius: 3px 3px 0 0;
+      background: var(--line);
+      border: 1px solid var(--neon-mid);
+      border-bottom: none;
+    }
+
+    .bottle-valve {
+      width: 46%;
+      height: 10px;
+      flex-shrink: 0;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(90deg, var(--bg-input) 0%, var(--bg-card-a) 50%, var(--bg-input) 100%);
+      border: 1px solid var(--line);
+      border-bottom: none;
+    }
+
+    .bottle {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border-radius: 24px 24px 14px 14px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          transparent 0px,
+          transparent 5px,
+          var(--line-faint) 5px,
+          var(--line-faint) 6px
+        ),
+        var(--bg-track);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 22px var(--shadow-deep),
+        inset -6px 0 12px var(--shadow-deep);
+    }
+
+    .bottle.frost {
+      border-color: var(--cryo-mid);
+      box-shadow:
+        inset 0 0 22px var(--cryo-soft),
+        0 0 12px var(--cryo-soft);
+    }
+
+    .bottle .fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      background: linear-gradient(180deg, var(--neon) 0%, var(--neon2) 100%);
+      box-shadow: 0 -4px 20px var(--neon-mid);
+      transition: background 0.3s ease;
+    }
+
+    .bottle .fill.low {
+      background: linear-gradient(180deg, var(--hot) 0%, var(--warn) 100%);
+      box-shadow: 0 -4px 20px var(--hot-mid);
+    }
+
+    .bottle .bubbles {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 24% 80%, var(--glass-a) 1.5px, transparent 2px),
+        radial-gradient(circle at 68% 60%, var(--glass-a) 2px, transparent 2.5px),
+        radial-gradient(circle at 44% 35%, var(--glass-a) 1.2px, transparent 2px),
+        radial-gradient(circle at 78% 20%, var(--glass-a) 1.8px, transparent 2.4px);
+      background-size: 100% 90px;
+      opacity: 0.45;
+      animation: bubbleRise 3.4s linear infinite;
+      pointer-events: none;
+    }
+
+    .bottle-card.active .bottle .bubbles,
+    .bottle-card.filling .bottle .bubbles {
+      opacity: 0.9;
+      animation-duration: 0.75s;
+    }
+
+    @keyframes bubbleRise {
+      0%   { background-position: 0 0; }
+      100% { background-position: 0 -90px; }
+    }
+
+    .bottle .fill::before {
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: 0;
+      width: 200%;
+      height: 12px;
+      background-color: var(--neon);
+      opacity: 0.88;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0,6 Q15,0 30,6 T60,6 T90,6 T120,6 L120,12 L0,12 Z' fill='black'/%3E%3C/svg%3E");
+      -webkit-mask-size: 60px 12px;
+      -webkit-mask-repeat: repeat-x;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0,6 Q15,0 30,6 T60,6 T90,6 T120,6 L120,12 L0,12 Z' fill='black'/%3E%3C/svg%3E");
+      mask-size: 60px 12px;
+      mask-repeat: repeat-x;
+      animation: wave 1.5s linear infinite;
+    }
+
+    .bottle .fill.low::before {
+      background-color: var(--hot);
+    }
+
+    .frame.boosted .bottle-card.active .fill::before {
+      animation-duration: 0.6s;
+    }
+
+    @keyframes wave {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-60px); }
+    }
+
+    .bottle .ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to bottom, transparent calc(25% - 1px), var(--tick-line) 25%, transparent calc(25% + 1px)),
+        linear-gradient(to bottom, transparent calc(50% - 1px), var(--tick-line) 50%, transparent calc(50% + 1px)),
+        linear-gradient(to bottom, transparent calc(75% - 1px), var(--tick-line) 75%, transparent calc(75% + 1px));
+    }
+
+    .bottle .ticks span {
+      position: absolute;
+      right: 7px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--txt-sub);
+      opacity: 0.78;
+      transform: translateY(-50%);
+      text-shadow: 0 1px 3px var(--bg-deep);
+    }
+
+    .bottle .ticks span:nth-child(1) { top: 25%; }
+    .bottle .ticks span:nth-child(2) { top: 50%; }
+    .bottle .ticks span:nth-child(3) { top: 75%; }
+
+    .bottle .glass {
+      position: absolute;
+      top: 7px;
+      bottom: 7px;
+      left: 11%;
+      width: 19%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--glass-a) 0%, var(--glass-b) 100%);
+      pointer-events: none;
+    }
+
+    .bottle .glass::after {
+      content: '';
+      position: absolute;
+      top: 6%;
+      bottom: 6%;
+      right: -255%;
+      width: 26%;
+      border-radius: 999px;
+      background: var(--glass-edge);
+    }
+
+    .b-foot {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: var(--mono);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .b-foot .pct {
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--txt);
+    }
+
+    .b-foot .b-psi {
+      font-size: 10px;
+      color: var(--txt-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== 6. 中央读数区 (.core: 4 模块严丝合缝，零裁切) ==================== */
+    .core {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* 1) 车速读盘 (完整保留顶部流光灯带 + 巨字车速 + 示波器 + 底部 GEAR/STATE/SRC 栏) */
+    .readout {
+      position: relative;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--bg-card-a) 0%, var(--bg-card-b) 100%);
+      border: 1px solid var(--line-dim);
+      border-radius: 12px;
+      padding: 9px 16px 8px;
+      overflow: hidden;
+    }
+
+    .readout::before {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at 38% 52%, var(--hot-soft) 0%, transparent 62%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .frame.boosted .readout {
+      border-color: var(--hot-mid);
+    }
+
+    .frame.cooling .readout {
+      border-color: var(--cryo-mid);
+      box-shadow: inset 0 0 24px var(--cryo-soft);
+    }
+
+    .frame.boosted .readout::before {
+      animation: readoutPulse 1.05s ease-in-out infinite;
+    }
+
+    @keyframes readoutPulse {
+      0%, 100% { opacity: 0.28; transform: scale(0.94); }
+      50%      { opacity: 0.96; transform: scale(1.06); }
+    }
+
+    .shift-strip {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .shift-led {
+      height: 4.5px;
+      border-radius: 2px;
+      background: var(--led-off);
+      transition: background-color 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .shift-led.on-c { background: var(--neon);  box-shadow: 0 0 7px var(--neon); }
+    .shift-led.on-g { background: var(--neon2); box-shadow: 0 0 7px var(--neon2); }
+    .shift-led.on-w { background: var(--warn);  box-shadow: 0 0 8px var(--warn); }
+    .shift-led.on-h { background: var(--hot);   box-shadow: 0 0 9px var(--hot); }
+
+    .shift-strip.redline .shift-led {
+      animation: strobe 0.14s steps(2, end) infinite;
+    }
+
+    @keyframes strobe {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.25; }
+    }
+
+    .readout-main {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .spd-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      line-height: 0.92;
+      white-space: nowrap;
+    }
+
+    .spd {
+      position: relative;
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 68px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.025em;
+      color: var(--txt);
+      text-shadow: 0 0 26px var(--neon-soft);
+      transform-origin: center center;
+    }
+
+    .frame.boosted .spd {
+      text-shadow: 0 0 32px var(--hot-mid);
+      animation: hb 1.05s ease-in-out infinite;
+    }
+
+    @keyframes hb {
+      0%        { transform: scale(1); }
+      14%       { transform: scale(1.09); }
+      28%       { transform: scale(1.015); }
+      44%       { transform: scale(1.055); }
+      70%, 100% { transform: scale(1); }
+    }
+
+    .spd::before,
+    .spd::after {
+      content: attr(data-val);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .spd::before { color: var(--neon); }
+    .spd::after  { color: var(--hot); }
+
+    .frame.boosted .spd::before { animation: ghostA 0.50s ease-out infinite; }
+    .frame.boosted .spd::after  { animation: ghostB 0.50s ease-out infinite; }
+
+    @keyframes ghostA {
+      0%   { opacity: 0.58; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-18px, -3px) scale(1.05); }
+    }
+
+    @keyframes ghostB {
+      0%   { opacity: 0.58; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(18px, 3px) scale(1.05); }
+    }
+
+    .unit {
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--neon);
+      text-shadow: 0 0 14px var(--neon-soft);
+    }
+
+    .frame.boosted .unit {
+      color: var(--hot);
+      text-shadow: 0 0 15px var(--hot-mid);
+    }
+
+    .mini-scope-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .peak-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .p-badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      color: var(--txt-sub);
+    }
+
+    .p-badge b {
+      color: var(--neon2);
+      margin-left: 4px;
+    }
+
+    .frame.boosted .p-badge.g-tag b {
+      color: var(--hot);
+    }
+
+    .p-badge.clickable {
+      cursor: pointer;
+    }
+
+    #scope {
+      width: 172px;
+      height: 36px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--line-faint);
+      display: block;
+    }
+
+    .spd-meta {
+      position: relative;
+      z-index: 1;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--txt-sub);
+      white-space: nowrap;
+    }
+
+    .meta-items {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .meta-item b {
+      color: var(--txt);
+      margin-left: 5px;
+    }
+
+    .gear-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--neon-soft);
+      border: 1px solid var(--neon-mid);
+      color: var(--neon) !important;
+      font-weight: 800;
+    }
+
+    .frame.boosted .gear-pill {
+      background: var(--hot-soft);
+      border-color: var(--hot-mid);
+      color: var(--hot) !important;
+    }
+
+    .src-tag {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--neon-mid);
+      background: var(--neon-faint);
+      color: var(--neon);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .src-tag.gps {
+      border-color: var(--neon2-mid);
+      background: var(--neon2-soft);
+      color: var(--neon2);
+    }
+
+    /* 2) 氮气总余量进度条 */
+    .nitro-bar {
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--bg-card-a) 0%, var(--bg-card-b) 100%);
+      border: 1px solid var(--line-dim);
+      border-radius: 11px;
+      padding: 7px 14px;
+    }
+
+    .bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--txt-sub);
+      margin-bottom: 5px;
+      white-space: nowrap;
+    }
+
+    .bar-head b {
+      font-size: 13.5px;
+      color: var(--neon2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 13px;
+      border-radius: 7px;
+      background: var(--bg-track);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--neon) 0%, var(--neon2) 100%);
+      box-shadow: 0 0 14px var(--neon-mid);
+      transition: background 0.25s ease;
+    }
+
+    .bar-fill.warn {
+      background: linear-gradient(90deg, var(--warn) 0%, var(--neon) 100%);
+      box-shadow: 0 0 14px var(--warn-mid);
+    }
+
+    .bar-fill.low {
+      background: linear-gradient(90deg, var(--danger) 0%, var(--hot) 100%);
+      box-shadow: 0 0 14px var(--hot-mid);
+    }
+
+    .bar-fill.out {
+      width: 0% !important;
+      box-shadow: none;
+    }
+
+    .bar-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(10% - 1px),
+        var(--tick-line) calc(10% - 1px),
+        var(--tick-line) 10%
+      );
+    }
+
+    .bar-note {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--txt-muted);
+      white-space: nowrap;
+    }
+
+    .bar-note span {
+      color: var(--txt-sub);
+    }
+
+    /* 3) 横排控制按钮组 (主点火按钮 + 补充氮气 + 管路吹扫，高 50px 单行不折行) */
+    .ctrl-group {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1.65fr 1fr 0.95fr;
+      gap: 9px;
+    }
+
+    .btn-boost,
+    .btn-refill,
+    .btn-purge {
+      appearance: none;
+      height: 50px;
+      border-radius: 10px;
+      font-family: var(--sans);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .btn-boost > *,
+    .btn-refill > *,
+    .btn-purge > * {
+      pointer-events: none;
+    }
+
+    .btn-boost {
+      border: 1.5px solid var(--neon);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0px,
+          transparent 10px,
+          var(--neon-faint) 10px,
+          var(--neon-faint) 20px
+        ),
+        linear-gradient(180deg, var(--neon-soft) 0%, var(--bg-card-b) 100%);
+      color: var(--neon);
+      font-size: 17px;
+      letter-spacing: 0.16em;
+      box-shadow: 0 0 22px var(--neon-soft), inset 0 1px 0 var(--glass-a);
+    }
+
+    .btn-boost.engaged {
+      border-color: var(--hot);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0px,
+          transparent 10px,
+          var(--hot-faint) 10px,
+          var(--hot-faint) 20px
+        ),
+        linear-gradient(180deg, var(--hot-mid) 0%, var(--hot-soft) 100%);
+      color: var(--txt);
+      text-shadow: 0 0 14px var(--hot);
+      box-shadow: 0 0 30px var(--hot-mid), inset 0 0 18px var(--hot-soft);
+    }
+
+    .btn-boost.locked {
+      opacity: 0.48;
+      border-color: var(--line-dim);
+      color: var(--txt-muted);
+      background: var(--bg-input);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-refill {
+      border: 1px solid var(--neon2-mid);
+      background: var(--bg-card-b);
+      color: var(--neon2);
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+    }
+
+    .btn-purge {
+      border: 1px solid var(--cryo-mid);
+      background: var(--bg-card-b);
+      color: var(--cryo);
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+    }
+
+    .btn-refill.locked,
+    .btn-purge.locked {
+      opacity: 0.40;
+      border-color: var(--line-dim);
+      color: var(--txt-muted);
+      cursor: not-allowed;
+    }
+
+    /* 4) 遥测三格 stats */
+    .stats {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .stat-card {
+      background: linear-gradient(180deg, var(--bg-card-a) 0%, var(--bg-card-b) 100%);
+      border: 1px solid var(--line-dim);
+      border-radius: 10px;
+      padding: 6px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .stat-lbl {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--txt-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--txt);
+      line-height: 1.1;
+    }
+
+    .stat-val small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--txt-sub);
+      margin-left: 2px;
+    }
+
+    .stat-val.cryo-warn { color: var(--cryo); text-shadow: 0 0 10px var(--cryo-mid); }
+    .stat-val.hot-hi    { color: var(--hot);  text-shadow: 0 0 10px var(--hot-mid); }
+
+    .stat-meter {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--bg-track);
+      overflow: hidden;
+    }
+
+    .stat-meter-fill {
+      height: 100%;
+      width: 20%;
+      background: var(--neon);
+      transition: width 0.12s linear, background-color 0.25s ease;
+    }
+
+    .frame.boosted .stat-meter-fill.hot-bar { background: var(--hot); }
+    .stat-meter-fill.cryo-bar               { background: var(--cryo); }
+
+    /* ==================== 底部双栏状态带：2行不压缩清晰日志 + 快捷键提示 ==================== */
+    .bottom-bar {
+      height: 44px;
+      flex-shrink: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--line-dim);
+      border-radius: 9px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .log {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 15px;
+      overflow: hidden;
+    }
+
+    .log-item {
+      flex-shrink: 0;
+      height: 15px;
+      line-height: 15px;
+      color: var(--txt-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-item .ts   { color: var(--txt-muted); margin-right: 6px; }
+    .log-item.ok    { color: var(--neon2); }
+    .log-item.hot   { color: var(--hot); }
+    .log-item.warn  { color: var(--warn); }
+
+    .hint {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--txt-muted);
+      white-space: nowrap;
+    }
+
+    .hint kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--line-dim);
+      background: var(--bg-card-b);
+      color: var(--txt-sub);
+      font-size: 9.5px;
+      margin-right: 2px;
+    }
+
+    html.carplay-screen .hint,
+    html.carplay-screen #fsBtn {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="safeProbe" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <div class="stage-anchor" id="stageAnchor">
+    <main class="frame" id="frame">
+      <div class="backdrop" id="backdrop"></div>
+
+      <!-- 3. Header 区域 -->
+      <header class="hdr">
+        <div class="brand">
+          <span class="dot" aria-hidden="true"></span>
+          <b>NITRO-BOOST</b>
+          <span class="ver">// CTRL v1.4</span>
+          <span class="chem">[ N₂O ]</span>
+        </div>
+        <div class="hdr-right">
+          <span id="clock">00:00:00</span>
+          <button type="button" id="status" class="st-standby" title="点击输出系统自检遥测快照">ARMED·STANDBY</button>
+          <button type="button" class="icon-btn on" id="sfxBtn" aria-label="切换合成音效" title="合成引擎/电磁阀音效开关">
+            <svg class="hud-ico" id="sfxIco" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path id="sfxWave1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path id="sfxWave2" d="M19 5a10 10 0 0 1 0 14"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="fsBtn" aria-label="全屏车载模式" title="切换全屏车机显示">
+            <svg class="hud-ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+          <button type="button" class="gear-btn" id="gearBtn" aria-label="打开系统设置" title="系统设置">
+            <svg class="hud-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 4. 设置面板 (.settings) -->
+      <aside class="settings" id="settingsPanel" aria-label="系统设置面板">
+        <div class="set-head">
+          <span>SETTINGS // 系统设置</span>
+          <button type="button" class="set-close" id="setCloseBtn" aria-label="关闭设置">✕</button>
+        </div>
+
+        <div class="set-section">
+          <div class="sec-title"><span>预置调校方案</span><span>PRESET</span></div>
+          <div class="seg-group" id="presetGroup">
+            <button type="button" class="seg-btn" data-preset="street">街道<small>STREET · 200</small></button>
+            <button type="button" class="seg-btn" data-preset="track">赛道<small>TRACK · 330</small></button>
+            <button type="button" class="seg-btn" data-preset="drag">直线加速<small>DRAG · 400</small></button>
+          </div>
+          <p class="tip">一键套用目标极速、爬升斜率、单双瓶并列与电磁阀脉宽；加速中锁定。</p>
+        </div>
+
+        <div class="set-section">
+          <div class="sec-title"><span>车速信号来源</span><span>SPEED SOURCE</span></div>
+          <div class="seg-group two" id="srcGroup">
+            <button type="button" class="seg-btn on" data-mode="sim">模拟车速<small>SIMULATOR</small></button>
+            <button type="button" class="seg-btn" data-mode="real">卫星实测<small>GPS LIVE</small></button>
+          </div>
+          <p class="tip" id="gpsTip">SIM 模式以 120 km/h 巡航基准动态模拟；GPS 模式读取真实地面移动车速。</p>
+        </div>
+
+        <div class="set-section">
+          <div class="sec-title"><span>喷射与动力曲线</span><span>PARAMETERS</span></div>
+
+          <div class="set-row">
+            <div class="set-lbl"><span>加速目标车速</span><small>BOOST TARGET (140~480)</small></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="target" data-dir="-1">−</button>
+              <input type="number" class="num-inp" id="inp-target" min="140" max="480" step="5" />
+              <button type="button" class="step-btn" data-step="target" data-dir="1">+</button>
+              <span class="inp-unit">km/h</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-lbl"><span>全压爬升时间</span><small>RAMP TIME (1~20)</small></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="ramp" data-dir="-1">−</button>
+              <input type="number" class="num-inp" id="inp-ramp" min="1" max="20" step="0.5" />
+              <button type="button" class="step-btn" data-step="ramp" data-dir="1">+</button>
+              <span class="inp-unit">s</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-lbl"><span>单瓶满喷续航</span><small>DRAIN TIME (2~30)</small></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="drainTime" data-dir="-1">−</button>
+              <input type="number" class="num-inp" id="inp-drainTime" min="2" max="30" step="0.2" />
+              <button type="button" class="step-btn" data-step="drainTime" data-dir="1">+</button>
+              <span class="inp-unit">s/瓶</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-lbl"><span>氮气补充耗时</span><small>REFILL TIME (0=瞬满)</small></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="refillTime" data-dir="-1">−</button>
+              <input type="number" class="num-inp" id="inp-refillTime" min="0" max="15" step="0.5" />
+              <button type="button" class="step-btn" data-step="refillTime" data-dir="1">+</button>
+              <span class="inp-unit">s</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-lbl"><span>电磁阀预热延时</span><small>VALVE ARMING (0~3)</small></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="armingTime" data-dir="-1">−</button>
+              <input type="number" class="num-inp" id="inp-armingTime" min="0" max="3" step="0.05" />
+              <button type="button" class="step-btn" data-step="armingTime" data-dir="1">+</button>
+              <span class="inp-unit">s</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-lbl"><span>收油回落衰减</span><small>DECAY FALL (0.5~15)</small></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="fall" data-dir="-1">−</button>
+              <input type="number" class="num-inp" id="inp-fall" min="0.5" max="15" step="0.5" />
+              <button type="button" class="step-btn" data-step="fall" data-dir="1">+</button>
+              <span class="inp-unit">s</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-lbl"><span>最低启动车速</span><small>MIN START SPEED</small></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="minStart" data-dir="-1">−</button>
+              <input type="number" class="num-inp" id="inp-minStart" min="0" max="260" step="10" />
+              <button type="button" class="step-btn" data-step="minStart" data-dir="1">+</button>
+              <span class="inp-unit">km/h</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-section">
+          <div class="sec-title"><span>供气策略、温控与氛围</span><span>MODE &amp; HUD</span></div>
+          <div class="set-row">
+            <div class="set-lbl"><span>气瓶并列模式</span><small>SINGLE 择优 / DOUBLE 双喷</small></div>
+            <div class="seg-group two" id="boostModeGroup" style="width: 156px;">
+              <button type="button" class="seg-btn on" data-bmode="single">单瓶</button>
+              <button type="button" class="seg-btn" data-bmode="double">双瓶</button>
+            </div>
+          </div>
+          <div class="set-row" style="margin-top: 4px;">
+            <div class="set-lbl"><span>低温结霜保护</span><small>&lt;-18°C 断阀 · &gt;-8°C 解除</small></div>
+            <button type="button" class="switch-btn on" id="protectBtn">已开启 ON</button>
+          </div>
+          <div class="set-row" style="margin-top: 6px;">
+            <div class="set-lbl"><span>座舱霓虹主题</span><small>AMBIENT HUD PALETTE</small></div>
+            <div class="seg-group" id="themeGroup" style="width: 192px;">
+              <button type="button" class="seg-btn on" data-theme-opt="cyber">电光青</button>
+              <button type="button" class="seg-btn" data-theme-opt="apex">竞技红</button>
+              <button type="button" class="seg-btn" data-theme-opt="matrix">矩阵绿</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-section">
+          <div class="val-tip" id="valTip">✓ 当前调校参数校验通过，电磁阀延时与推进曲线匹配正常。</div>
+          <button type="button" class="reset-btn" id="resetBtn">↺ 恢复出厂参数 // RESET DEFAULTS</button>
+        </div>
+      </aside>
+
+      <!-- 主网格：左侧双气瓶 / 右侧核心读数 -->
+      <section class="main-grid">
+        <div class="bottles">
+          <div class="bottle-card" id="bcard-0">
+            <div class="b-head">
+              <span class="tag">N₂O #01</span>
+              <span class="bstate" id="bstate-0">READY</span>
+            </div>
+            <div class="bottle-shell">
+              <div class="valve-head" aria-hidden="true"></div>
+              <div class="bottle-valve" aria-hidden="true"></div>
+              <div class="bottle" id="btank-0">
+                <div class="fill" id="bfill-0" style="height: 100%;">
+                  <div class="bubbles" aria-hidden="true"></div>
+                </div>
+                <div class="ticks" aria-hidden="true"><span>75</span><span>50</span><span>25</span></div>
+                <div class="glass" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="b-foot">
+              <span class="pct" id="bpct-0">100%</span>
+              <span class="b-psi" id="bpsi-0">62.0 bar</span>
+            </div>
+          </div>
+
+          <div class="bottle-card" id="bcard-1">
+            <div class="b-head">
+              <span class="tag">N₂O #02</span>
+              <span class="bstate" id="bstate-1">READY</span>
+            </div>
+            <div class="bottle-shell">
+              <div class="valve-head" aria-hidden="true"></div>
+              <div class="bottle-valve" aria-hidden="true"></div>
+              <div class="bottle" id="btank-1">
+                <div class="fill" id="bfill-1" style="height: 100%;">
+                  <div class="bubbles" aria-hidden="true"></div>
+                </div>
+                <div class="ticks" aria-hidden="true"><span>75</span><span>50</span><span>25</span></div>
+                <div class="glass" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="b-foot">
+              <span class="pct" id="bpct-1">100%</span>
+              <span class="b-psi" id="bpsi-1">62.0 bar</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="core">
+          <div class="readout">
+            <div class="shift-strip" id="shiftStrip" aria-hidden="true"></div>
+
+            <div class="readout-main">
+              <div class="spd-row">
+                <span class="spd" id="spd" data-val="120">120</span>
+                <span class="unit">KM/H</span>
+              </div>
+
+              <div class="mini-scope-wrap">
+                <div class="peak-badges">
+                  <span class="p-badge g-tag">ACCEL<b id="gForce">+0.00G</b></span>
+                  <span class="p-badge clickable" id="vMaxBadge" title="点击清零最高车速">V-MAX<b id="vMax">120</b></span>
+                </div>
+                <canvas id="scope" aria-hidden="true"></canvas>
+              </div>
+            </div>
+
+            <div class="spd-meta">
+              <div class="meta-items">
+                <span class="meta-item">档位 GEAR <b class="gear-pill" id="gear">G3</b></span>
+                <span class="meta-item">状态 STATE <b id="stateTxt">巡航待命 · STANDBY</b></span>
+              </div>
+              <button type="button" class="src-tag" id="srcTag" title="点击切换车速来源">SRC: SIM 模拟</button>
+            </div>
+          </div>
+
+          <div class="nitro-bar">
+            <div class="bar-head">
+              <span>氮气总储量 // TOTAL N₂O RESERVE</span>
+              <b id="totalPct">100%</b>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barFill" style="width: 100%;"></div>
+              <div class="bar-ticks" aria-hidden="true"></div>
+            </div>
+            <div class="bar-note">
+              <span id="engagedNote">READY: #01 (SINGLE)</span>
+              <span id="burnNote">本轮可用喷射: 8.2s (8.2s/瓶)</span>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <button type="button" class="btn-boost" id="boostBtn"><span id="boostTxt">▶ 启动氮气加速</span></button>
+            <button type="button" class="btn-refill" id="refillBtn"><span id="refillTxt">⟲ 补充氮气</span></button>
+            <button type="button" class="btn-purge" id="purgeBtn">
+              <svg class="hud-ico" viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              <span>管路吹扫</span>
+            </button>
+          </div>
+
+          <div class="stats">
+            <div class="stat-card">
+              <span class="stat-lbl"><span>推进推力</span><span>THRUST</span></span>
+              <span class="stat-val" id="statThrust"><span id="numThrust">2.1</span> <small>kN</small></span>
+              <div class="stat-meter"><div class="stat-meter-fill hot-bar" id="meterThrust"></div></div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-lbl"><span>歧管压力</span><span>MANIFOLD</span></span>
+              <span class="stat-val" id="statManifold"><span id="numManifold">1.12</span> <small>bar</small></span>
+              <div class="stat-meter"><div class="stat-meter-fill hot-bar" id="meterManifold"></div></div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-lbl"><span>气瓶温度</span><span>BOTTLE TEMP</span></span>
+              <span class="stat-val" id="statTemp"><span id="numTemp">22.0</span> <small>°C</small></span>
+              <div class="stat-meter"><div class="stat-meter-fill" id="meterTemp"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部 2行无挤压清晰日志 + 快捷键 -->
+      <footer class="bottom-bar">
+        <div class="log" id="logPanel" aria-live="polite"></div>
+        <div class="hint">
+          <span><kbd>SPACE</kbd>推进</span>
+          <span><kbd>R</kbd>补气</span>
+          <span><kbd>P</kbd>吹扫</span>
+          <span><kbd>M</kbd>信号</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'nitro_boost_cfg_v1';
+      const MAXLOG = 2; /* 固定横屏展示最新 2 条完整清晰日志，绝不纵向压缩截断 */
+      const AMBIENT = 22.0;
+      const CRUISE_BASE = 120.0;
+      const SHIFT_COUNT = 24;
+      const DESIGN_H = 452;
+      const DESIGN_MIN_W = 860;
+      const DESIGN_MAX_W = 1320;
+
+      const DEFAULTS = Object.freeze({
+        mode: 'sim',
+        boostMode: 'single',
+        target: 330,
+        ramp: 5,
+        drainTime: 8.2,
+        refillTime: 3,
+        armingTime: 0.4,
+        fall: 3,
+        minStart: 0,
+        protect: true,
+        theme: 'cyber',
+        sfx: true
+      });
+
+      const PRESET = Object.freeze({
+        street: { name: '街道', target: 200, ramp: 6, drainTime: 10, boostMode: 'single', refillTime: 4, armingTime: 0.5, fall: 3, minStart: 40 },
+        track:  { name: '赛道', target: 330, ramp: 5, drainTime: 8.2, boostMode: 'double', refillTime: 3, armingTime: 0.3, fall: 1.5, minStart: 80 },
+        drag:   { name: '直线加速', target: 400, ramp: 3, drainTime: 6, boostMode: 'double', refillTime: 2, armingTime: 0.15, fall: 8, minStart: 100 }
+      });
+
+      const PARAM_LIMITS = Object.freeze({
+        target:     { min: 140, max: 480, step: 5,    decimals: 0 },
+        ramp:       { min: 1,   max: 20,  step: 0.5,  decimals: 1 },
+        drainTime:  { min: 2,   max: 30,  step: 0.2,  decimals: 1 },
+        refillTime: { min: 0,   max: 15,  step: 0.5,  decimals: 1 },
+        armingTime: { min: 0,   max: 3,   step: 0.05, decimals: 2 },
+        fall:       { min: 0.5, max: 15,  step: 0.5,  decimals: 1 },
+        minStart:   { min: 0,   max: 260, step: 10,   decimals: 0 }
+      });
+
+      const S = {
+        mode: DEFAULTS.mode,
+        boostMode: DEFAULTS.boostMode,
+        target: DEFAULTS.target,
+        ramp: DEFAULTS.ramp,
+        drainTime: DEFAULTS.drainTime,
+        refillTime: DEFAULTS.refillTime,
+        armingTime: DEFAULTS.armingTime,
+        fall: DEFAULTS.fall,
+        minStart: DEFAULTS.minStart,
+        protect: DEFAULTS.protect,
+        theme: DEFAULTS.theme,
+        sfx: DEFAULTS.sfx,
+
+        nitro: [100, 100],
+        actives: [],
+        shown: CRUISE_BASE,
+        vMax: CRUISE_BASE,
+        gVal: 0,
+
+        arming: false,
+        armingT: 0,
+        boosting: false,
+        boostStart: CRUISE_BASE,
+        boostT: 0,
+
+        thrust: 2.1,
+        boostP: 1.12,
+        temp: AMBIENT,
+        gear: 3,
+
+        refilling: false,
+        refillT: 0,
+        refillFrom: [100, 100],
+        cooling: false,
+
+        gpsWatchId: null,
+        gpsSpeed: 0,
+        gpsFixed: false,
+        jitterTarget: 0,
+        jitterCurrent: 0,
+        jitterTimer: 0,
+        settingsOpen: false,
+        stageScale: 1,
+        logs: [],
+        history: [],
+        historySampleT: 0
+      };
+
+      /* Web Audio 合成器引擎 */
+      const AudioFX = (function () {
+        let ctx = null;
+        let boostNodes = null;
+        let noiseBuf = null;
+
+        function ensure() {
+          if (!S.sfx) return null;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          if (!noiseBuf && ctx) {
+            const len = ctx.sampleRate * 2;
+            noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          }
+          return ctx;
+        }
+
+        function haptic(p) {
+          if (navigator.vibrate) {
+            try { navigator.vibrate(p); } catch (_) {}
+          }
+        }
+
+        function playArming(durSec) {
+          haptic(25);
+          const c = ensure();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + Math.max(0.08, durSec));
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.055, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.1, durSec));
+          osc.connect(gain).connect(c.destination);
+          osc.start(now);
+          osc.stop(now + Math.max(0.11, durSec + 0.02));
+        }
+
+        function startBoostLoop() {
+          stopBoostLoop(false);
+          haptic([45, 25, 70]);
+          const c = ensure();
+          if (!c) return;
+          const now = c.currentTime;
+
+          const kick = c.createOscillator();
+          const kickG = c.createGain();
+          kick.type = 'sine';
+          kick.frequency.setValueAtTime(145, now);
+          kick.frequency.exponentialRampToValueAtTime(36, now + 0.28);
+          kickG.gain.setValueAtTime(0.24, now);
+          kickG.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+          kick.connect(kickG).connect(c.destination);
+          kick.start(now);
+          kick.stop(now + 0.32);
+
+          const sub = c.createOscillator();
+          const harm = c.createOscillator();
+          const engFilter = c.createBiquadFilter();
+          const engGain = c.createGain();
+
+          sub.type = 'sawtooth';
+          harm.type = 'triangle';
+          sub.frequency.setValueAtTime(62, now);
+          harm.frequency.setValueAtTime(124, now);
+          engFilter.type = 'lowpass';
+          engFilter.frequency.setValueAtTime(420, now);
+          engGain.gain.setValueAtTime(0.001, now);
+          engGain.gain.linearRampToValueAtTime(0.08, now + 0.14);
+
+          sub.connect(engFilter);
+          harm.connect(engFilter);
+          engFilter.connect(engGain).connect(c.destination);
+
+          const noise = c.createBufferSource();
+          noise.buffer = noiseBuf;
+          noise.loop = true;
+          const bp = c.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1850, now);
+          bp.Q.setValueAtTime(1.4, now);
+          const nGain = c.createGain();
+          nGain.gain.setValueAtTime(0.001, now);
+          nGain.gain.linearRampToValueAtTime(0.055, now + 0.1);
+          noise.connect(bp).connect(nGain).connect(c.destination);
+
+          sub.start(now);
+          harm.start(now);
+          noise.start(now);
+          boostNodes = { sub, harm, engFilter, engGain, noise, nGain };
+        }
+
+        function updateBoostPitch(speedKmh) {
+          if (!boostNodes || !ctx) return;
+          const ratio = Math.min(2.4, Math.max(0.6, speedKmh / 150));
+          const now = ctx.currentTime;
+          boostNodes.sub.frequency.setTargetAtTime(52 * ratio, now, 0.05);
+          boostNodes.harm.frequency.setTargetAtTime(104 * ratio, now, 0.05);
+          boostNodes.engFilter.frequency.setTargetAtTime(340 + 360 * ratio, now, 0.06);
+        }
+
+        function stopBoostLoop(playBlowoff = true) {
+          if (boostNodes && ctx) {
+            const now = ctx.currentTime;
+            try {
+              boostNodes.engGain.gain.setTargetAtTime(0.0001, now, 0.05);
+              boostNodes.nGain.gain.setTargetAtTime(0.0001, now, 0.05);
+              const old = boostNodes;
+              setTimeout(() => {
+                try { old.sub.stop(); old.harm.stop(); old.noise.stop(); } catch (_) {}
+              }, 180);
+            } catch (_) {}
+          }
+          boostNodes = null;
+
+          if (playBlowoff && S.sfx) {
+            const c = ensure();
+            if (!c || !noiseBuf) return;
+            const now = c.currentTime;
+            const src = c.createBufferSource();
+            src.buffer = noiseBuf;
+            const hp = c.createBiquadFilter();
+            hp.type = 'bandpass';
+            hp.frequency.setValueAtTime(2800, now);
+            hp.frequency.exponentialRampToValueAtTime(900, now + 0.32);
+            hp.Q.setValueAtTime(2.2, now);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.09, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            src.connect(hp).connect(g).connect(c.destination);
+            src.start(now);
+            src.stop(now + 0.36);
+          }
+        }
+
+        function playPurge() {
+          haptic([20, 30, 20]);
+          const c = ensure();
+          if (!c || !noiseBuf) return;
+          const now = c.currentTime;
+          const src = c.createBufferSource();
+          src.buffer = noiseBuf;
+          const filter = c.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(2200, now);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          src.connect(filter).connect(g).connect(c.destination);
+          src.start(now);
+          src.stop(now + 0.40);
+        }
+
+        function playChime(isWarn) {
+          const c = ensure();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = isWarn ? 'square' : 'sine';
+          osc.frequency.setValueAtTime(isWarn ? 420 : 660, now);
+          osc.frequency.setValueAtTime(isWarn ? 280 : 990, now + 0.09);
+          g.gain.setValueAtTime(0.045, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(g).connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+
+        return { playArming, startBoostLoop, updateBoostPitch, stopBoostLoop, playPurge, playChime };
+      })();
+
+      const el = {
+        safeProbe: document.getElementById('safeProbe'),
+        stageAnchor: document.getElementById('stageAnchor'),
+        frame: document.getElementById('frame'),
+        fx: document.getElementById('fx'),
+        scope: document.getElementById('scope'),
+        flash: document.getElementById('flash'),
+        backdrop: document.getElementById('backdrop'),
+        clock: document.getElementById('clock'),
+        status: document.getElementById('status'),
+        sfxBtn: document.getElementById('sfxBtn'),
+        sfxWave1: document.getElementById('sfxWave1'),
+        sfxWave2: document.getElementById('sfxWave2'),
+        fsBtn: document.getElementById('fsBtn'),
+        gearBtn: document.getElementById('gearBtn'),
+        settingsPanel: document.getElementById('settingsPanel'),
+        setCloseBtn: document.getElementById('setCloseBtn'),
+        presetBtns: Array.from(document.querySelectorAll('[data-preset]')),
+        srcBtns: Array.from(document.querySelectorAll('[data-mode]')),
+        bmodeBtns: Array.from(document.querySelectorAll('[data-bmode]')),
+        themeBtns: Array.from(document.querySelectorAll('[data-theme-opt]')),
+        protectBtn: document.getElementById('protectBtn'),
+        valTip: document.getElementById('valTip'),
+        resetBtn: document.getElementById('resetBtn'),
+        gpsTip: document.getElementById('gpsTip'),
+
+        bcard: [document.getElementById('bcard-0'), document.getElementById('bcard-1')],
+        btank: [document.getElementById('btank-0'), document.getElementById('btank-1')],
+        bstate: [document.getElementById('bstate-0'), document.getElementById('bstate-1')],
+        bfill: [document.getElementById('bfill-0'), document.getElementById('bfill-1')],
+        bpct: [document.getElementById('bpct-0'), document.getElementById('bpct-1')],
+        bpsi: [document.getElementById('bpsi-0'), document.getElementById('bpsi-1')],
+
+        shiftStrip: document.getElementById('shiftStrip'),
+        shiftLeds: [],
+        spd: document.getElementById('spd'),
+        gForce: document.getElementById('gForce'),
+        vMax: document.getElementById('vMax'),
+        vMaxBadge: document.getElementById('vMaxBadge'),
+        gear: document.getElementById('gear'),
+        stateTxt: document.getElementById('stateTxt'),
+        srcTag: document.getElementById('srcTag'),
+
+        totalPct: document.getElementById('totalPct'),
+        barFill: document.getElementById('barFill'),
+        engagedNote: document.getElementById('engagedNote'),
+        burnNote: document.getElementById('burnNote'),
+
+        boostBtn: document.getElementById('boostBtn'),
+        boostTxt: document.getElementById('boostTxt'),
+        refillBtn: document.getElementById('refillBtn'),
+        refillTxt: document.getElementById('refillTxt'),
+        purgeBtn: document.getElementById('purgeBtn'),
+
+        statThrust: document.getElementById('statThrust'),
+        statManifold: document.getElementById('statManifold'),
+        statTemp: document.getElementById('statTemp'),
+        numThrust: document.getElementById('numThrust'),
+        numManifold: document.getElementById('numManifold'),
+        numTemp: document.getElementById('numTemp'),
+        meterThrust: document.getElementById('meterThrust'),
+        meterManifold: document.getElementById('meterManifold'),
+        meterTemp: document.getElementById('meterTemp'),
+        logPanel: document.getElementById('logPanel'),
+
+        inputs: {
+          target: document.getElementById('inp-target'),
+          ramp: document.getElementById('inp-ramp'),
+          drainTime: document.getElementById('inp-drainTime'),
+          refillTime: document.getElementById('inp-refillTime'),
+          armingTime: document.getElementById('inp-armingTime'),
+          fall: document.getElementById('inp-fall'),
+          minStart: document.getElementById('inp-minStart')
+        }
+      };
+
+      function setTxt(node, str) {
+        if (node.textContent !== str) node.textContent = str;
+      }
+
+      /* ==================== 固定横屏全比例无损自适应缩放引擎 ==================== */
+      function fitLandscapeStage() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const pr = el.safeProbe.getBoundingClientRect();
+        const safeL = Math.max(0, pr.left);
+        const safeT = Math.max(0, pr.top);
+        const safeR = Math.max(0, vw - pr.right);
+        const safeB = Math.max(0, vh - pr.bottom);
+
+        /* 兼顾灵动岛安全避让与屏幕高屏占比（回收多余黑边） */
+        const padX = Math.max(10, Math.round(Math.max(safeL, safeR) * 0.72));
+        const padT = Math.max(6, Math.round(safeT * 0.8));
+        const padB = Math.max(6, Math.round(safeB * 0.55));
+
+        const portraitWebFallback = vh > vw * 1.05;
+        let availW, availH;
+        if (portraitWebFallback) {
+          availW = Math.max(320, vh - padT - padB - 12);
+          availH = Math.max(240, vw - padX * 2);
+        } else {
+          availW = Math.max(320, vw - padX * 2);
+          availH = Math.max(240, vh - padT - padB);
+        }
+
+        const scaleY = availH / DESIGN_H;
+        const scaleX = availW / DESIGN_MIN_W;
+        const scale = Math.min(scaleX, scaleY);
+        S.stageScale = scale;
+
+        /* 宽屏（如 19.5:9 手机或 1280×480 带鱼车机）自动横向撑满可用安全宽度，高屏（4:3 车机）自动纵向舒展 */
+        const stageW = Math.round(Math.min(DESIGN_MAX_W, Math.max(DESIGN_MIN_W, availW / scale)));
+        const stageH = Math.round(Math.min(560, Math.max(DESIGN_H, availH / scale)));
+
+        el.frame.style.width = `${stageW}px`;
+        el.frame.style.height = `${stageH}px`;
+
+        if (portraitWebFallback) {
+          el.stageAnchor.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${scale.toFixed(4)})`;
+        } else {
+          el.stageAnchor.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+        }
+      }
+
+      function buildShiftStrip() {
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < SHIFT_COUNT; i++) {
+          const d = document.createElement('span');
+          d.className = 'shift-led';
+          frag.appendChild(d);
+          el.shiftLeds.push(d);
+        }
+        el.shiftStrip.appendChild(frag);
+      }
+
+      function formatClock(d) {
+        return [d.getHours(), d.getMinutes(), d.getSeconds()]
+          .map(n => String(n).padStart(2, '0'))
+          .join(':');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function addLog(msg, type = '') {
+        const ts = formatClock(new Date());
+        S.logs.push({ ts, msg, type });
+        if (S.logs.length > MAXLOG) S.logs.shift();
+        el.logPanel.innerHTML = S.logs
+          .map(item => {
+            const cls = item.type ? `log-item ${item.type}` : 'log-item';
+            return `<div class="${cls}"><span class="ts">[${item.ts}]</span>${escapeHtml(item.msg)}</div>`;
+          })
+          .join('');
+      }
+
+      function clampParam(key, raw) {
+        const cfg = PARAM_LIMITS[key];
+        if (!cfg) return raw;
+        let v = Number(raw);
+        if (!Number.isFinite(v)) v = DEFAULTS[key];
+        v = Math.min(cfg.max, Math.max(cfg.min, v));
+        const factor = Math.pow(10, cfg.decimals);
+        return Math.round(v * factor) / factor;
+      }
+
+      function triggerFlash() {
+        el.flash.classList.remove('on');
+        void el.flash.offsetWidth;
+        el.flash.classList.add('on');
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            target: S.target,
+            ramp: S.ramp,
+            drainTime: S.drainTime,
+            refillTime: S.refillTime,
+            armingTime: S.armingTime,
+            fall: S.fall,
+            minStart: S.minStart,
+            protect: S.protect,
+            mode: S.mode,
+            boostMode: S.boostMode,
+            theme: S.theme,
+            sfx: S.sfx
+          }));
+        } catch (_) {}
+      }
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return;
+          Object.keys(PARAM_LIMITS).forEach(k => {
+            if (data[k] !== undefined) S[k] = clampParam(k, data[k]);
+          });
+          if (typeof data.protect === 'boolean') S.protect = data.protect;
+          if (typeof data.sfx === 'boolean') S.sfx = data.sfx;
+          if (data.boostMode === 'single' || data.boostMode === 'double') S.boostMode = data.boostMode;
+          if (data.mode === 'sim' || data.mode === 'real') S.mode = data.mode;
+          if (['cyber', 'apex', 'matrix'].includes(data.theme)) S.theme = data.theme;
+        } catch (_) {}
+      }
+
+      function applyTheme(themeKey) {
+        S.theme = ['cyber', 'apex', 'matrix'].includes(themeKey) ? themeKey : 'cyber';
+        document.documentElement.setAttribute('data-theme', S.theme);
+        syncThemeColors();
+        syncSettingsUI();
+        saveConfig();
+      }
+
+      function resetDefaults() {
+        if (S.boosting || S.arming) {
+          addLog('喷射/预热进行中，无法重置出厂参数', 'warn');
+          return;
+        }
+        Object.keys(PARAM_LIMITS).forEach(k => { S[k] = DEFAULTS[k]; });
+        S.protect = DEFAULTS.protect;
+        S.boostMode = DEFAULTS.boostMode;
+        S.vMax = Math.max(CRUISE_BASE, Math.round(S.shown || CRUISE_BASE));
+        applyTheme(DEFAULTS.theme);
+        setSpeedMode(DEFAULTS.mode, true);
+        syncSettingsUI();
+        setValidate();
+        saveConfig();
+        AudioFX.playChime(false);
+        addLog('已恢复出厂默认调校参数 (CTRL v1.4 DEFAULTS)', 'ok');
+      }
+
+      function setValidate() {
+        const warns = [];
+        if (S.armingTime > S.ramp * 0.6) warns.push(`⚠ 阀门延时 (${S.armingTime}s) 超过爬升时间 60%，有效加速段偏短`);
+        if (S.ramp > S.target * 0.06) warns.push(`⚠ 爬升耗时 (${S.ramp}s) 偏慢，建议缩短爬升时间`);
+        if (S.target > 350 && S.minStart < 80) warns.push(`⚠ 目标极速 >350 km/h 且门限 <80 km/h，存在低速误喷打滑风险`);
+        if (S.drainTime < S.ramp * 0.75) warns.push(`⚠ 单瓶续航 (${S.drainTime}s) 短于爬升需求，达速前可能断气`);
+        if (S.minStart >= S.target) warns.push(`⚠ 最低启动车速 (${S.minStart}) 不应高于或等于加速目标 (${S.target})`);
+
+        if (warns.length > 0) {
+          el.valTip.classList.add('has-warn');
+          el.valTip.innerHTML = warns.map(escapeHtml).join('<br/>');
+        } else {
+          el.valTip.classList.remove('has-warn');
+          el.valTip.textContent = '✓ 当前调校参数校验通过，电磁阀延时与推进曲线匹配正常。';
+        }
+        return warns;
+      }
+
+      function detectMatchingPreset() {
+        for (const [key, p] of Object.entries(PRESET)) {
+          if (
+            S.target === p.target && S.ramp === p.ramp && S.drainTime === p.drainTime &&
+            S.boostMode === p.boostMode && S.refillTime === p.refillTime &&
+            S.armingTime === p.armingTime && S.fall === p.fall && S.minStart === p.minStart
+          ) return key;
+        }
+        return null;
+      }
+
+      /* iOS / CarPlay 双屏同步桥接 */
+      let syncingFromPeer = false;
+
+      function notifyPeerScreen(cmd) {
+        if (syncingFromPeer) return;
+        try {
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nitroSync) {
+            window.webkit.messageHandlers.nitroSync.postMessage(`window.__carplayAction && window.__carplayAction('${cmd}', true);`);
+          }
+        } catch (_) {}
+      }
+
+      window.__setCarPlayMode = function () {
+        document.documentElement.classList.add('carplay-screen');
+        setTimeout(resizeFx, 50);
+      };
+
+      window.__carplayAction = function (cmd, fromPeer) {
+        syncingFromPeer = Boolean(fromPeer);
+        try {
+          if (cmd === 'boost') toggleBoost();
+          else if (cmd === 'boost_on') { if (!S.boosting && !S.arming) startBoost(); }
+          else if (cmd === 'boost_off') { if (S.boosting || S.arming) stopBoost('双屏同步中止加速', ''); }
+          else if (cmd === 'purge') purgeLine();
+          else if (cmd === 'refill') refill();
+          else if (cmd === 'preset' || cmd.startsWith('preset_')) {
+            if (cmd === 'preset') {
+              const order = ['street', 'track', 'drag'];
+              const cur = detectMatchingPreset();
+              applyPreset(order[(order.indexOf(cur) + 1) % order.length]);
+            } else {
+              applyPreset(cmd.replace('preset_', ''));
+            }
+          }
+        } finally {
+          syncingFromPeer = false;
+        }
+      };
+
+      if (location.search.includes('carplay=1')) {
+        document.documentElement.classList.add('carplay-screen');
+      }
+
+      function applyPreset(key) {
+        if (S.boosting || S.arming) {
+          addLog('加速或电磁阀预热期间禁止切换预设方案', 'warn');
+          return;
+        }
+        const p = PRESET[key];
+        if (!p) return;
+        S.target = p.target;
+        S.ramp = p.ramp;
+        S.drainTime = p.drainTime;
+        S.boostMode = p.boostMode;
+        S.refillTime = p.refillTime;
+        S.armingTime = p.armingTime;
+        S.fall = p.fall;
+        S.minStart = p.minStart;
+
+        syncSettingsUI();
+        setValidate();
+        saveConfig();
+        AudioFX.playChime(false);
+        addLog(`已载入 [${p.name}] 预设 · 目标 ${p.target} km/h (${p.boostMode.toUpperCase()})`, 'ok');
+        notifyPeerScreen(`preset_${key}`);
+      }
+
+      function stopGpsWatch() {
+        if (S.gpsWatchId !== null && 'geolocation' in navigator) {
+          try { navigator.geolocation.clearWatch(S.gpsWatchId); } catch (_) {}
+        }
+        S.gpsWatchId = null;
+        S.gpsFixed = false;
+      }
+
+      function fallbackToSim(reason) {
+        stopGpsWatch();
+        S.mode = 'sim';
+        el.gpsTip.textContent = reason;
+        syncSettingsUI();
+        saveConfig();
+        addLog(reason, 'warn');
+      }
+
+      function setSpeedMode(nextMode, silent = false) {
+        if (nextMode === 'sim') {
+          stopGpsWatch();
+          S.mode = 'sim';
+          el.gpsTip.textContent = 'SIM 模式以 120 km/h 巡航基准动态模拟；GPS 模式读取真实地面移动车速。';
+          syncSettingsUI();
+          saveConfig();
+          if (!silent) addLog('车速信号已切换至 SIM 模拟巡航源', 'ok');
+          return;
+        }
+
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!('geolocation' in navigator) || (!window.isSecureContext && !isLocal && location.protocol !== 'https:' && location.protocol !== 'file:')) {
+          fallbackToSim('当前环境不支持 GPS 定位，已自动降级为 SIM 模拟车速');
+          return;
+        }
+
+        stopGpsWatch();
+        S.mode = 'real';
+        S.gpsSpeed = 0;
+        S.gpsFixed = false;
+        syncSettingsUI();
+        saveConfig();
+        if (!silent) addLog('正在连接 GPS 卫星测速信号...', '');
+
+        try {
+          S.gpsWatchId = navigator.geolocation.watchPosition(
+            pos => {
+              const rawMps = pos && pos.coords ? pos.coords.speed : null;
+              S.gpsSpeed = (typeof rawMps === 'number' && Number.isFinite(rawMps) && rawMps >= 0) ? rawMps * 3.6 : 0;
+              if (!S.gpsFixed) {
+                S.gpsFixed = true;
+                addLog('GPS 卫星信号已锁定，实时车速遥测接入成功', 'ok');
+              }
+            },
+            err => {
+              fallbackToSim(err && err.code === 1 ? 'GPS 定位未授权，已降级为 SIM 模拟车速' : 'GPS 信号超时，已自动切回 SIM 模拟车速');
+            },
+            { enableHighAccuracy: true, maximumAge: 1000, timeout: 7000 }
+          );
+        } catch (_) {
+          fallbackToSim('GPS 初始化受阻，已自动切回 SIM 模拟车速');
+        }
+      }
+
+      function selectCandidateBottles() {
+        if (S.boostMode === 'single') {
+          const bestIdx = S.nitro[0] >= S.nitro[1] ? 0 : 1;
+          return S.nitro[bestIdx] > 0.1 ? [bestIdx] : [];
+        }
+        return [0, 1].filter(i => S.nitro[i] > 0.1);
+      }
+
+      function enterBoostingPhase() {
+        S.arming = false;
+        S.armingT = 0;
+        S.boosting = true;
+        S.boostT = 0;
+        S.boostStart = S.shown;
+
+        triggerFlash();
+        spawnShockwave();
+        AudioFX.startBoostLoop();
+
+        const labels = S.actives.map(i => `#0${i + 1}`).join('+');
+        addLog(`N₂O 主喷嘴全开 [${labels}] · 目标极速 ${S.target} km/h`, 'hot');
+      }
+
+      function startBoost() {
+        if (S.boosting || S.arming) return;
+        if (S.cooling) {
+          AudioFX.playChime(true);
+          addLog(`低温保护锁定中 (${S.temp.toFixed(1)}°C)，需回温至 -8°C 以上`, 'warn');
+          return;
+        }
+        if (S.refilling) {
+          AudioFX.playChime(true);
+          addLog('正在加注补充氮气中，禁止开启推进电磁阀', 'warn');
+          return;
+        }
+        if (S.shown < S.minStart) {
+          AudioFX.playChime(true);
+          addLog(`当前车速 ${Math.round(S.shown)} km/h 低于启动门限 (${S.minStart} km/h)`, 'warn');
+          return;
+        }
+
+        const chosen = selectCandidateBottles();
+        if (chosen.length === 0) {
+          S.actives = [];
+          AudioFX.playChime(true);
+          addLog('双瓶氮气储量已耗尽 [EMPTY]，请先补充氮气', 'warn');
+          renderUI();
+          return;
+        }
+
+        S.actives = chosen;
+        syncSettingsLockUI();
+
+        if (S.armingTime > 0) {
+          S.arming = true;
+          S.armingT = 0;
+          AudioFX.playArming(S.armingTime);
+          const labels = S.actives.map(i => `#0${i + 1}`).join('+');
+          addLog(`电磁阀预热建压 [${labels}] (${S.armingTime.toFixed(2)}s)...`, 'warn');
+        } else {
+          enterBoostingPhase();
+        }
+        renderUI();
+      }
+
+      function stopBoost(reason = '手动中止氮气加速', logType = '') {
+        if (!S.boosting && !S.arming) return;
+        const wasArming = S.arming;
+        const wasBoosting = S.boosting;
+        S.arming = false;
+        S.armingT = 0;
+        S.boosting = false;
+        S.boostT = 0;
+        S.actives = [];
+        syncSettingsLockUI();
+
+        AudioFX.stopBoostLoop(wasBoosting);
+        if (logType === 'warn') AudioFX.playChime(true);
+        if (reason) addLog(wasArming ? `${reason}（预热已取消）` : reason, logType);
+        renderUI();
+      }
+
+      function toggleBoost() {
+        if (S.boosting || S.arming) {
+          stopBoost('驾驶员手动切断氮气喷射', '');
+          notifyPeerScreen('boost_off');
+        } else {
+          startBoost();
+          notifyPeerScreen('boost_on');
+        }
+      }
+
+      function refill() {
+        if (S.boosting || S.arming) {
+          AudioFX.playChime(true);
+          addLog('氮气喷射/预热期间严禁加注补充！', 'warn');
+          return;
+        }
+        if (S.refilling) return;
+        if (S.cooling) {
+          AudioFX.playChime(true);
+          addLog('管路处于低温冷冻保护期，请等待回温解锁后再补气', 'warn');
+          return;
+        }
+        if (S.nitro[0] >= 99.95 && S.nitro[1] >= 99.95) {
+          S.nitro = [100, 100];
+          addLog('双瓶储量均为 100% 满压状态，无需补充', '');
+          renderUI();
+          return;
+        }
+
+        AudioFX.playChime(false);
+        if (S.refillTime <= 0) {
+          S.nitro = [100, 100];
+          S.temp = Math.min(AMBIENT + 4, Math.max(S.temp, AMBIENT + 2));
+          addLog('双瓶高压氮气已瞬时灌满 [100% / 100%]', 'ok');
+          notifyPeerScreen('refill');
+          renderUI();
+          return;
+        }
+
+        S.refilling = true;
+        S.refillT = 0;
+        S.refillFrom = [S.nitro[0], S.nitro[1]];
+        syncSettingsLockUI();
+        addLog(`开始加注液态 N₂O · 预计耗时 ${S.refillTime.toFixed(1)}s`, 'ok');
+        notifyPeerScreen('refill');
+        renderUI();
+      }
+
+      function purgeLine() {
+        if (S.boosting || S.arming || S.refilling || S.cooling) {
+          addLog('当前工作状态下禁止执行管路吹扫', 'warn');
+          return;
+        }
+        const candidates = selectCandidateBottles();
+        if (candidates.length === 0) {
+          AudioFX.playChime(true);
+          addLog('气瓶已空，无法执行管路排空吹扫', 'warn');
+          return;
+        }
+        candidates.forEach(idx => { S.nitro[idx] = Math.max(0, S.nitro[idx] - 1.2); });
+        S.temp = Math.max(-17, S.temp - 1.4);
+        S.boostP = Math.min(2.4, S.boostP + 0.55);
+
+        spawnPurgePlumes();
+        AudioFX.playPurge();
+        addLog('N₂O 管路排空吹扫完成 · 气阻已清除，喷嘴预冷就绪', 'ok');
+        notifyPeerScreen('purge');
+        renderUI();
+      }
+
+      function openSettings(open) {
+        S.settingsOpen = Boolean(open);
+        el.settingsPanel.classList.toggle('open', S.settingsOpen);
+        el.backdrop.classList.toggle('open', S.settingsOpen);
+        el.gearBtn.classList.toggle('on', S.settingsOpen);
+      }
+
+      function syncSettingsLockUI() {
+        const busy = S.boosting || S.arming || S.refilling;
+        el.presetBtns.forEach(btn => { btn.disabled = S.boosting || S.arming; });
+        el.bmodeBtns.forEach(btn => { btn.disabled = busy; });
+      }
+
+      function syncSettingsUI() {
+        Object.keys(el.inputs).forEach(k => {
+          if (document.activeElement !== el.inputs[k]) el.inputs[k].value = S[k];
+        });
+        const matched = detectMatchingPreset();
+        el.presetBtns.forEach(btn => btn.classList.toggle('on', btn.dataset.preset === matched));
+        el.srcBtns.forEach(btn => btn.classList.toggle('on', btn.dataset.mode === S.mode));
+        el.bmodeBtns.forEach(btn => btn.classList.toggle('on', btn.dataset.bmode === S.boostMode));
+        el.themeBtns.forEach(btn => btn.classList.toggle('on', btn.dataset.themeOpt === S.theme));
+
+        el.protectBtn.classList.toggle('on', S.protect);
+        el.protectBtn.textContent = S.protect ? '已开启 ON' : '已关闭 OFF';
+
+        el.sfxBtn.classList.toggle('on', S.sfx);
+        el.sfxWave1.style.display = S.sfx ? '' : 'none';
+        el.sfxWave2.style.display = S.sfx ? '' : 'none';
+        syncSettingsLockUI();
+      }
+
+      function stepSimulation(dt, nowMs) {
+        if (S.arming) {
+          S.armingT += dt;
+          if (S.armingT >= S.armingTime) enterBoostingPhase();
+        }
+
+        if (S.refilling) {
+          S.refillT += dt;
+          const rp = Math.min(1, S.refillT / Math.max(0.05, S.refillTime));
+          S.nitro[0] = S.refillFrom[0] + (100 - S.refillFrom[0]) * rp;
+          S.nitro[1] = S.refillFrom[1] + (100 - S.refillFrom[1]) * rp;
+          S.temp += ((AMBIENT + 4) - S.temp) * Math.min(1, dt * 1.4);
+
+          if (rp >= 1) {
+            S.nitro = [100, 100];
+            S.refilling = false;
+            S.refillT = 0;
+            syncSettingsLockUI();
+            AudioFX.playChime(false);
+            addLog('双瓶氮气补充完成 [100% / 100%] · 随时待命', 'ok');
+          }
+        }
+
+        const simBase = CRUISE_BASE + Math.sin(nowMs * 0.0011) * 2.5 + Math.sin(nowMs * 0.0029) * 1.1;
+        const baseSpeed = S.mode === 'real' ? S.gpsSpeed : simBase;
+        const speedBefore = S.shown;
+
+        if (S.boosting) {
+          S.boostT += dt;
+          const rate = 100 / Math.max(0.2, S.drainTime);
+          let exhaustedIdx = -1;
+          for (let i = 0; i < S.actives.length; i++) {
+            const bIdx = S.actives[i];
+            S.nitro[bIdx] = Math.max(0, S.nitro[bIdx] - rate * dt);
+            if (S.nitro[bIdx] <= 0.001 && exhaustedIdx === -1) {
+              S.nitro[bIdx] = 0;
+              exhaustedIdx = bIdx;
+            }
+          }
+
+          const p = Math.min(1, S.boostT / Math.max(0.1, S.ramp));
+          const smooth = p * p * (3 - 2 * p);
+          const effTarget = Math.max(S.boostStart, S.target);
+
+          if (p < 1) {
+            S.shown = S.boostStart + (effTarget - S.boostStart) * smooth;
+            S.jitterCurrent = 0;
+          } else {
+            S.jitterTimer -= dt;
+            if (S.jitterTimer <= 0) {
+              S.jitterTimer = 0.065;
+              S.jitterTarget = (Math.random() * 2 - 1) * 5;
+            }
+            S.jitterCurrent += (S.jitterTarget - S.jitterCurrent) * Math.min(1, dt * 24);
+            S.shown = effTarget + S.jitterCurrent;
+          }
+
+          AudioFX.updateBoostPitch(S.shown);
+          S.temp -= (5.4 + (S.actives.length > 1 ? 1.4 : 0)) * dt;
+
+          if (exhaustedIdx !== -1) {
+            stopBoost(`N₂O #0${exhaustedIdx + 1} 气瓶已耗尽！自动切断喷射`, 'warn');
+          } else if (S.protect && S.temp < -18) {
+            S.cooling = true;
+            stopBoost(`瓶温跌破 -18°C (${S.temp.toFixed(1)}°C)！低温保护停喷`, 'warn');
+          }
+        } else {
+          const decayK = 3 / Math.max(0.2, S.fall);
+          S.shown += (baseSpeed - S.shown) * (1 - Math.exp(-decayK * dt));
+
+          if (!S.refilling) {
+            if (S.cooling) S.temp += 4.6 * dt;
+            else S.temp += (AMBIENT - S.temp) * Math.min(1, dt * 0.55);
+          }
+
+          if (S.cooling && S.temp > -8) {
+            S.cooling = false;
+            AudioFX.playChime(false);
+            addLog(`瓶温回升至 ${S.temp.toFixed(1)}°C (>-8°C)，低温锁定解除`, 'ok');
+          }
+        }
+
+        S.shown = Math.max(0, S.shown);
+        if (S.shown > S.vMax) S.vMax = S.shown;
+
+        const instAccelG = ((S.shown - speedBefore) / 3.6) / Math.max(0.008, dt) / 9.81;
+        S.gVal += (Math.max(-1.8, Math.min(2.8, instAccelG)) - S.gVal) * Math.min(1, dt * 7);
+
+        S.gear = Math.min(6, Math.max(1, Math.ceil(Math.max(1, S.shown) / 55)));
+        const dualMul = S.actives.length > 1 ? 1.42 : 1.0;
+        const microWave = Math.sin(nowMs * 0.019) * 0.06;
+
+        if (S.boosting) {
+          const boostRatio = Math.min(1, 0.35 + 0.65 * (S.boostT / Math.max(0.1, S.ramp)));
+          S.thrust += (((10.8 * boostRatio * dualMul) + (Math.random() - 0.5) * 0.42) - S.thrust) * Math.min(1, dt * 10);
+          S.boostP += (((1.35 + 1.85 * boostRatio * dualMul) + microWave) - S.boostP) * Math.min(1, dt * 10);
+        } else if (S.arming) {
+          S.thrust += (2.8 - S.thrust) * Math.min(1, dt * 8);
+          S.boostP += (1.55 + microWave * 0.5 - S.boostP) * Math.min(1, dt * 8);
+        } else {
+          const speedFactor = Math.min(1.6, S.shown / 120);
+          S.thrust += ((2.05 * speedFactor + Math.sin(nowMs * 0.004) * 0.06) - S.thrust) * Math.min(1, dt * 5);
+          S.boostP += ((1.02 + 0.12 * speedFactor + Math.sin(nowMs * 0.005) * 0.02) - S.boostP) * Math.min(1, dt * 5);
+        }
+
+        S.historySampleT += dt;
+        if (S.historySampleT >= 0.06) {
+          S.historySampleT = 0;
+          S.history.push({ v: S.shown, hot: S.boosting });
+          if (S.history.length > 90) S.history.shift();
+        }
+      }
+
+      function renderUI() {
+        const bothEmpty = S.nitro[0] <= 0.1 && S.nitro[1] <= 0.1;
+
+        el.frame.classList.toggle('boosted', S.boosting);
+        el.frame.classList.toggle('cooling', S.cooling);
+
+        el.status.className = '';
+        if (S.boosting) {
+          setTxt(el.status, 'BOOSTING');
+          el.status.classList.add('st-boosting');
+        } else if (S.arming) {
+          setTxt(el.status, 'ARMING');
+          el.status.classList.add('st-arming');
+        } else if (S.refilling) {
+          setTxt(el.status, 'REFILLING');
+          el.status.classList.add('st-refilling');
+        } else if (S.cooling) {
+          setTxt(el.status, 'COOLDOWN');
+          el.status.classList.add('st-cooldown');
+        } else if (bothEmpty) {
+          setTxt(el.status, 'NITRO OUT');
+          el.status.classList.add('st-out');
+        } else {
+          setTxt(el.status, 'ARMED·STANDBY');
+          el.status.classList.add('st-standby');
+        }
+
+        const curSpd = S.shown || 0;
+        const spdInt = String(Math.round(curSpd));
+        if (el.spd.textContent !== spdInt) {
+          el.spd.textContent = spdInt;
+          el.spd.setAttribute('data-val', spdInt);
+        }
+
+        const ratio = S.arming
+          ? Math.min(1, S.armingT / Math.max(0.05, S.armingTime))
+          : Math.max(0.06, Math.min(1, curSpd / Math.max(160, S.target)));
+        const litCount = Math.round(ratio * SHIFT_COUNT);
+        el.shiftStrip.classList.toggle('redline', S.boosting && curSpd >= S.target - 6);
+        for (let i = 0; i < SHIFT_COUNT; i++) {
+          const led = el.shiftLeds[i];
+          if (i < litCount) {
+            if (S.arming) led.className = 'shift-led on-w';
+            else if (i < 8) led.className = 'shift-led on-c';
+            else if (i < 15) led.className = 'shift-led on-g';
+            else if (i < 20) led.className = 'shift-led on-w';
+            else led.className = 'shift-led on-h';
+          } else {
+            led.className = 'shift-led';
+          }
+        }
+
+        const gSign = S.gVal >= -0.02 ? '+' : '';
+        setTxt(el.gForce, `${gSign}${S.gVal.toFixed(2)}G`);
+        setTxt(el.vMax, `${Math.round(S.vMax)}`);
+        setTxt(el.gear, `G${S.gear}`);
+
+        if (S.boosting) setTxt(el.stateTxt, `全功率推进 · ${S.boostT.toFixed(1)}s`);
+        else if (S.arming) setTxt(el.stateTxt, `电磁阀建压 · ${(Math.max(0, S.armingTime - S.armingT)).toFixed(2)}s`);
+        else if (S.refilling) setTxt(el.stateTxt, '液态氮气加注 · REFILLING');
+        else if (S.cooling) setTxt(el.stateTxt, '低温防冻保护 · COOLDOWN');
+        else if (bothEmpty) setTxt(el.stateTxt, '储气耗尽 · NITRO OUT');
+        else setTxt(el.stateTxt, '巡航待命 · STANDBY');
+
+        el.srcTag.classList.toggle('gps', S.mode === 'real');
+        setTxt(el.srcTag, S.mode === 'real' ? (S.gpsFixed ? 'SRC: GPS 实测' : 'SRC: GPS 搜星...') : 'SRC: SIM 模拟');
+
+        const tempFactor = Math.max(0.55, (S.temp + 40) / (AMBIENT + 40));
+        for (let i = 0; i < 2; i++) {
+          const pct = Math.max(0, Math.min(100, S.nitro[i]));
+          const isEmpty = pct <= 0.1;
+          const isActive = (S.boosting || S.arming) && S.actives.includes(i);
+          const bottleBar = (pct / 100) * 62.0 * tempFactor;
+
+          el.bfill[i].style.height = `${pct.toFixed(1)}%`;
+          el.bfill[i].classList.toggle('low', pct > 0.1 && pct < 25);
+          setTxt(el.bpct[i], `${Math.round(pct)}%`);
+          setTxt(el.bpsi[i], `${bottleBar.toFixed(1)} bar`);
+
+          el.btank[i].classList.toggle('frost', S.temp < -5);
+          el.bcard[i].classList.toggle('active', isActive);
+          el.bcard[i].classList.toggle('empty', isEmpty && !S.refilling);
+          el.bcard[i].classList.toggle('filling', S.refilling);
+
+          el.bstate[i].className = 'bstate';
+          if (S.refilling && pct < 100) {
+            setTxt(el.bstate[i], 'FILLING');
+            el.bstate[i].classList.add('filling');
+          } else if (S.boosting && isActive) {
+            setTxt(el.bstate[i], 'FLOWING');
+            el.bstate[i].classList.add('flowing');
+          } else if (S.arming && isActive) {
+            setTxt(el.bstate[i], 'ARMING');
+            el.bstate[i].classList.add('arming');
+          } else if (isEmpty) {
+            setTxt(el.bstate[i], 'EMPTY');
+            el.bstate[i].classList.add('empty');
+          } else {
+            setTxt(el.bstate[i], 'READY');
+          }
+        }
+
+        const total = (S.nitro[0] + S.nitro[1]) * 0.5;
+        setTxt(el.totalPct, `${Math.round(total)}%`);
+        el.barFill.style.width = `${total.toFixed(1)}%`;
+        el.barFill.classList.toggle('out', total <= 0.1);
+        el.barFill.classList.toggle('low', total > 0.1 && total < 20);
+        el.barFill.classList.toggle('warn', total >= 20 && total < 45);
+
+        const nextCandidates = (S.boosting || S.arming) ? S.actives : selectCandidateBottles();
+        if (nextCandidates.length === 0) {
+          setTxt(el.engagedNote, 'ENGAGED: NONE (双瓶待补给)');
+          setTxt(el.burnNote, '可用喷射时间: 0.0s');
+        } else {
+          const bottleTag = nextCandidates.map(i => `#0${i + 1}`).join('+');
+          const modeTag = S.boostMode === 'double' ? 'DOUBLE' : 'SINGLE';
+          const prefix = (S.boosting || S.arming) ? 'ENGAGED' : 'READY';
+          setTxt(el.engagedNote, `${prefix}: ${bottleTag} (${modeTag})`);
+          const limitingPct = Math.min(...nextCandidates.map(i => S.nitro[i]));
+          setTxt(el.burnNote, `本轮可用喷射: ${((limitingPct / 100) * S.drainTime).toFixed(1)}s (${S.drainTime}s/瓶)`);
+        }
+
+        if (S.boosting || S.arming) {
+          el.boostBtn.classList.add('engaged');
+          el.boostBtn.classList.remove('locked');
+          setTxt(el.boostTxt, '■ 中止加速');
+        } else {
+          el.boostBtn.classList.remove('engaged');
+          const boostBlocked = S.refilling || S.cooling || bothEmpty;
+          el.boostBtn.classList.toggle('locked', boostBlocked);
+          if (S.cooling) setTxt(el.boostTxt, '低温回温保护中');
+          else if (S.refilling) setTxt(el.boostTxt, '氮气补充加注中');
+          else setTxt(el.boostTxt, '▶ 启动氮气加速');
+        }
+
+        const auxLocked = S.boosting || S.arming || S.refilling || S.cooling;
+        el.refillBtn.classList.toggle('locked', auxLocked);
+        setTxt(el.refillTxt, S.refilling ? `⟲ 加注中 (${Math.round(total)}%)` : '⟲ 补充氮气');
+        el.purgeBtn.classList.toggle('locked', auxLocked || bothEmpty);
+
+        setTxt(el.numThrust, S.thrust.toFixed(1));
+        el.statThrust.classList.toggle('hot-hi', S.boosting);
+        el.meterThrust.style.width = `${Math.min(100, (S.thrust / 16) * 100).toFixed(1)}%`;
+
+        setTxt(el.numManifold, S.boostP.toFixed(2));
+        el.statManifold.classList.toggle('hot-hi', S.boosting);
+        el.meterManifold.style.width = `${Math.min(100, (S.boostP / 4.2) * 100).toFixed(1)}%`;
+
+        setTxt(el.numTemp, S.temp.toFixed(1));
+        const isCold = S.temp < -10 || S.cooling;
+        el.statTemp.classList.toggle('cryo-warn', isCold);
+        el.meterTemp.classList.toggle('cryo-bar', isCold);
+        el.meterTemp.style.width = `${Math.max(6, Math.min(100, ((S.temp + 25) / 55) * 100)).toFixed(1)}%`;
+      }
+
+      /* 示波器 (兼容缩放舞台物理分辨率) */
+      const scopeCtx = el.scope.getContext('2d');
+      const scopeSize = { w: 172, h: 36 };
+
+      function resizeScope() {
+        const cssW = el.scope.clientWidth || 172;
+        const cssH = el.scope.clientHeight || 36;
+        const effDpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(0.75, S.stageScale));
+        scopeSize.w = cssW;
+        scopeSize.h = cssH;
+        el.scope.width = Math.round(cssW * effDpr);
+        el.scope.height = Math.round(cssH * effDpr);
+        scopeCtx.setTransform(effDpr, 0, 0, effDpr, 0, 0);
+      }
+
+      function drawScope() {
+        const { w, h } = scopeSize;
+        scopeCtx.clearRect(0, 0, w, h);
+        const hist = S.history;
+        if (hist.length < 2) return;
+
+        const maxV = Math.max(S.target + 25, S.vMax + 15, 220);
+        const stepX = w / 89;
+        const activeColor = S.boosting ? fxState.hotColor : fxState.neonColor;
+
+        const targetY = h - 4 - (Math.min(maxV, S.target) / maxV) * (h - 8);
+        scopeCtx.save();
+        scopeCtx.setLineDash([3, 3]);
+        scopeCtx.beginPath();
+        scopeCtx.moveTo(0, targetY);
+        scopeCtx.lineTo(w, targetY);
+        scopeCtx.strokeStyle = fxState.hotColor;
+        scopeCtx.globalAlpha = 0.34;
+        scopeCtx.lineWidth = 1;
+        scopeCtx.stroke();
+        scopeCtx.restore();
+
+        const startX = (90 - hist.length) * stepX;
+        let lastX = startX;
+        let lastY = h - 4;
+
+        scopeCtx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const x = (i + (90 - hist.length)) * stepX;
+          const y = h - 4 - (Math.min(maxV, hist[i].v) / maxV) * (h - 8);
+          if (i === 0) scopeCtx.moveTo(x, y);
+          else scopeCtx.lineTo(x, y);
+          lastX = x;
+          lastY = y;
+        }
+        scopeCtx.strokeStyle = activeColor;
+        scopeCtx.lineWidth = 1.65;
+        scopeCtx.stroke();
+
+        scopeCtx.lineTo(lastX, h);
+        scopeCtx.lineTo(startX, h);
+        scopeCtx.closePath();
+        scopeCtx.fillStyle = activeColor;
+        scopeCtx.globalAlpha = 0.14;
+        scopeCtx.fill();
+
+        scopeCtx.globalAlpha = 1;
+        scopeCtx.beginPath();
+        scopeCtx.arc(lastX, lastY, 2.3, 0, Math.PI * 2);
+        scopeCtx.fillStyle = activeColor;
+        scopeCtx.fill();
+      }
+
+      /* 全屏背景粒子画布 */
+      const fxCtx = el.fx.getContext('2d');
+      const fxState = {
+        w: 0, h: 0,
+        neonColor: '', hotColor: '', cryoColor: '',
+        warpMul: 1,
+        lines: [], plumes: [], rings: []
+      };
+
+      function syncThemeColors() {
+        const cs = getComputedStyle(document.documentElement);
+        fxState.neonColor = cs.getPropertyValue('--neon').trim();
+        fxState.hotColor = cs.getPropertyValue('--hot').trim();
+        fxState.cryoColor = cs.getPropertyValue('--cryo').trim();
+      }
+
+      function resizeFx() {
+        fitLandscapeStage();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        fxState.w = w;
+        fxState.h = h;
+        el.fx.width = Math.floor(w * dpr);
+        el.fx.height = Math.floor(h * dpr);
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        resizeScope();
+      }
+
+      function createParticle(randomProgress) {
+        const angle = Math.random() * Math.PI * 2;
+        return {
+          cos: Math.cos(angle),
+          sin: Math.sin(angle),
+          dist: randomProgress ? 48 + Math.random() * Math.max(fxState.w, fxState.h) * 0.65 : 36 + Math.random() * 68,
+          speed: 95 + Math.random() * 195,
+          len: 16 + Math.random() * 46,
+          alpha: 0.14 + Math.random() * 0.34,
+          width: 0.8 + Math.random() * 1.4,
+          isHot: Math.random() < 0.58
+        };
+      }
+
+      function initParticles() {
+        fxState.lines = [];
+        for (let i = 0; i < 82; i++) fxState.lines.push(createParticle(true));
+      }
+
+      function spawnShockwave() {
+        fxState.rings.push({ x: fxState.w * 0.54, y: fxState.h * 0.46, r: 30, maxR: Math.max(fxState.w, fxState.h) * 0.72, alpha: 0.65 });
+      }
+
+      function spawnPurgePlumes() {
+        const w = fxState.w;
+        const h = fxState.h;
+        [{ x: w * 0.24, y: h * 0.94, vxBase: -75 }, { x: w * 0.76, y: h * 0.94, vxBase: 75 }].forEach(o => {
+          for (let i = 0; i < 28; i++) {
+            fxState.plumes.push({
+              x: o.x + (Math.random() - 0.5) * 18,
+              y: o.y,
+              vx: o.vxBase + (Math.random() - 0.5) * 120,
+              vy: -(360 + Math.random() * 420),
+              r: 6 + Math.random() * 18,
+              life: 1.0,
+              decay: 1.4 + Math.random() * 1.1
+            });
+          }
+        });
+      }
+
+      function drawFx(dt) {
+        const { w, h, lines, plumes, rings } = fxState;
+        if (!w || !h) return;
+        fxCtx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.48;
+        const maxR = Math.hypot(w, h) * 0.63;
+        const targetMul = S.boosting ? 8.0 : (S.arming ? 2.4 : 1.0);
+        fxState.warpMul += (targetMul - fxState.warpMul) * Math.min(1, dt * 8);
+        const lenMul = 1 + (fxState.warpMul - 1) * 0.24;
+
+        for (let i = 0; i < lines.length; i++) {
+          const p = lines[i];
+          p.dist += p.speed * fxState.warpMul * dt;
+          if (p.dist > maxR) {
+            lines[i] = createParticle(false);
+            continue;
+          }
+          const segLen = p.len * lenMul * (0.48 + p.dist / maxR);
+          fxCtx.beginPath();
+          fxCtx.moveTo(cx + p.cos * p.dist, cy + p.sin * p.dist);
+          fxCtx.lineTo(cx + p.cos * (p.dist + segLen), cy + p.sin * (p.dist + segLen));
+          fxCtx.strokeStyle = (S.boosting && p.isHot) ? fxState.hotColor : fxState.neonColor;
+          fxCtx.globalAlpha = S.boosting ? Math.min(0.84, p.alpha * 1.9) : p.alpha * 0.72;
+          fxCtx.lineWidth = S.boosting ? p.width * 1.25 : p.width;
+          fxCtx.stroke();
+        }
+
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.r += 1350 * dt;
+          rg.alpha -= 1.45 * dt;
+          if (rg.alpha <= 0 || rg.r > rg.maxR) {
+            rings.splice(i, 1);
+            continue;
+          }
+          fxCtx.beginPath();
+          fxCtx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          fxCtx.strokeStyle = fxState.hotColor;
+          fxCtx.globalAlpha = rg.alpha;
+          fxCtx.lineWidth = 2.5;
+          fxCtx.stroke();
+        }
+
+        for (let i = plumes.length - 1; i >= 0; i--) {
+          const m = plumes[i];
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.vx *= 0.96;
+          m.vy *= 0.94;
+          m.r += 42 * dt;
+          m.life -= m.decay * dt;
+          if (m.life <= 0) {
+            plumes.splice(i, 1);
+            continue;
+          }
+          fxCtx.beginPath();
+          fxCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          fxCtx.fillStyle = fxState.cryoColor;
+          fxCtx.globalAlpha = m.life * 0.28;
+          fxCtx.fill();
+        }
+
+        fxCtx.globalAlpha = 1;
+      }
+
+      function bindEvents() {
+        el.boostBtn.addEventListener('click', () => toggleBoost());
+        el.refillBtn.addEventListener('click', () => refill());
+        el.purgeBtn.addEventListener('click', () => purgeLine());
+
+        el.gearBtn.addEventListener('click', () => openSettings(!S.settingsOpen));
+        el.setCloseBtn.addEventListener('click', () => openSettings(false));
+        el.backdrop.addEventListener('click', () => openSettings(false));
+
+        el.sfxBtn.addEventListener('click', () => {
+          S.sfx = !S.sfx;
+          if (!S.sfx) AudioFX.stopBoostLoop(false);
+          else if (S.boosting) AudioFX.startBoostLoop();
+          else AudioFX.playChime(false);
+          syncSettingsUI();
+          saveConfig();
+          addLog(`车载合成声浪与电磁阀音效已${S.sfx ? '开启' : '静音'}`, S.sfx ? 'ok' : '');
+        });
+
+        el.fsBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+            if (req) req.call(document.documentElement).catch(() => {});
+          } else {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) exit.call(document).catch(() => {});
+          }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+          el.fsBtn.classList.toggle('on', Boolean(document.fullscreenElement));
+        });
+
+        el.status.addEventListener('click', () => {
+          addLog(`遥测快照 · 车速 ${Math.round(S.shown)} km/h (V-MAX ${Math.round(S.vMax)}) | 储量 ${Math.round(S.nitro[0])}%/${Math.round(S.nitro[1])}% | 瓶温 ${S.temp.toFixed(1)}°C`, 'ok');
+        });
+
+        el.vMaxBadge.addEventListener('click', () => {
+          S.vMax = Math.round(S.shown || CRUISE_BASE);
+          AudioFX.playChime(false);
+          addLog(`最高车速峰值记录 (V-MAX) 已重置为 ${S.vMax} km/h`, 'ok');
+          renderUI();
+        });
+
+        el.srcTag.addEventListener('click', () => setSpeedMode(S.mode === 'sim' ? 'real' : 'sim'));
+        el.presetBtns.forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+        el.srcBtns.forEach(btn => btn.addEventListener('click', () => setSpeedMode(btn.dataset.mode)));
+
+        el.bmodeBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (S.boosting || S.arming || S.refilling) return;
+            S.boostMode = btn.dataset.bmode === 'double' ? 'double' : 'single';
+            syncSettingsUI();
+            setValidate();
+            saveConfig();
+            addLog(`供气并列模式已切换为: ${S.boostMode === 'double' ? 'DOUBLE 双瓶齐喷' : 'SINGLE 单瓶择优'}`, 'ok');
+            renderUI();
+          });
+        });
+
+        el.themeBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            applyTheme(btn.dataset.themeOpt);
+            addLog(`座舱霓虹氛围已切换至: ${btn.textContent}`, 'ok');
+          });
+        });
+
+        el.protectBtn.addEventListener('click', () => {
+          S.protect = !S.protect;
+          if (!S.protect && S.cooling) S.cooling = false;
+          syncSettingsUI();
+          saveConfig();
+          addLog(`低温结霜保护已${S.protect ? '开启' : '关闭'}`, S.protect ? 'ok' : 'warn');
+          renderUI();
+        });
+
+        document.querySelectorAll('[data-step]').forEach(btn => {
+          const key = btn.dataset.step;
+          const dir = Number(btn.dataset.dir) || 1;
+          const cfg = PARAM_LIMITS[key];
+          if (!cfg) return;
+          let holdTimer = null;
+          let repeatTimer = null;
+          let didHold = false;
+
+          const doStep = () => {
+            S[key] = clampParam(key, S[key] + dir * cfg.step);
+            el.inputs[key].value = S[key];
+            syncSettingsUI();
+            setValidate();
+            saveConfig();
+          };
+          const clearHold = () => {
+            if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+            if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+          };
+
+          btn.addEventListener('pointerdown', e => {
+            if (e.button && e.button !== 0) return;
+            didHold = false;
+            clearHold();
+            holdTimer = setTimeout(() => {
+              didHold = true;
+              repeatTimer = setInterval(doStep, 80);
+            }, 340);
+          });
+          window.addEventListener('pointerup', clearHold);
+          btn.addEventListener('pointercancel', clearHold);
+          btn.addEventListener('pointerleave', clearHold);
+          btn.addEventListener('click', () => {
+            if (didHold) { didHold = false; return; }
+            doStep();
+          });
+        });
+
+        Object.keys(el.inputs).forEach(key => {
+          const inp = el.inputs[key];
+          inp.addEventListener('input', () => {
+            const val = Number(inp.value);
+            if (Number.isFinite(val) && inp.value.trim() !== '') {
+              S[key] = clampParam(key, val);
+              setValidate();
+            }
+          });
+          inp.addEventListener('change', () => {
+            S[key] = clampParam(key, inp.value);
+            inp.value = S[key];
+            syncSettingsUI();
+            setValidate();
+            saveConfig();
+          });
+        });
+
+        el.resetBtn.addEventListener('click', () => resetDefaults());
+
+        window.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            if (S.settingsOpen) { e.preventDefault(); openSettings(false); }
+            return;
+          }
+          const tag = e.target && e.target.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+          if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) toggleBoost(); }
+          else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) refill(); }
+          else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); if (!e.repeat) purgeLine(); }
+          else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); if (!e.repeat) setSpeedMode(S.mode === 'sim' ? 'real' : 'sim'); }
+        });
+
+        window.addEventListener('resize', resizeFx);
+        window.addEventListener('orientationchange', () => setTimeout(resizeFx, 80));
+
+        async function requestWakeLock() {
+          if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+            try { await navigator.wakeLock.request('screen'); } catch (_) {}
+          }
+        }
+        requestWakeLock();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') requestWakeLock();
+        });
+      }
+
+      function boot() {
+        buildShiftStrip();
+        el.clock.textContent = formatClock(new Date());
+        setInterval(() => { el.clock.textContent = formatClock(new Date()); }, 1000);
+
+        loadConfig();
+        document.documentElement.setAttribute('data-theme', S.theme);
+        for (let i = 0; i < 40; i++) S.history.push({ v: CRUISE_BASE, hot: false });
+
+        syncThemeColors();
+        resizeFx();
+        initParticles();
+        bindEvents();
+        syncSettingsUI();
+        setValidate();
+
+        addLog('NITRO-BOOST CTRL v1.4 座舱自检通过 · 双瓶高压管路就绪', 'ok');
+        if (S.mode === 'real') setSpeedMode('real', true);
+        else addLog(`当前信号: SIM 模拟巡航 (${CRUISE_BASE} km/h) · 固定横屏车机模式已锁定`, '');
+
+        renderUI();
+
+        let lastTs = performance.now();
+        function loop(now) {
+          const dt = Math.min(0.1, Math.max(0.001, (now - lastTs) / 1000));
+          lastTs = now;
+          stepSimulation(dt, now);
+          renderUI();
+          drawScope();
+          drawFx(dt);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

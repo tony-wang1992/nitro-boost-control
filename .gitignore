@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Private signing keys (NEVER commit private keys)
+*.key.pem
+*.cert.pem
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,4382 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cyber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05080c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>APEX // N₂O PROPULSION OS v2.0 — 超跑全息氮气座舱</title>
+  <style>
+    :root {
+      /* 深空黑钛座舱底色 */
+      --bg: #05080c;
+      --bg-deep: #020406;
+      --panel-a: rgba(13, 21, 31, 0.88);
+      --panel-b: rgba(7, 11, 17, 0.94);
+      --card-a: rgba(17, 27, 39, 0.86);
+      --card-b: rgba(8, 13, 20, 0.92);
+      --elev-a: #111c29;
+      --elev-b: #080d14;
+      --track: #05090e;
+      --backdrop: rgba(2, 5, 9, 0.80);
+
+      /* 主视觉霓虹：电光青 (CYBER) */
+      --pri: #00e5ff;
+      --pri-faint: rgba(0, 229, 255, 0.07);
+      --pri-soft: rgba(0, 229, 255, 0.16);
+      --pri-mid: rgba(0, 229, 255, 0.40);
+      --pri-hi: rgba(0, 229, 255, 0.82);
+
+      /* 辅色：翡翠状态绿 */
+      --sec: #00ffb2;
+      --sec-soft: rgba(0, 255, 178, 0.15);
+      --sec-mid: rgba(0, 255, 178, 0.38);
+
+      /* 超增压烈焰橙红 */
+      --hot: #ff5526;
+      --hot-faint: rgba(255, 85, 38, 0.09);
+      --hot-soft: rgba(255, 85, 38, 0.22);
+      --hot-mid: rgba(255, 85, 38, 0.48);
+      --hot-hi: rgba(255, 85, 38, 0.88);
+
+      /* 琥珀金 / 暖瓶加热色 */
+      --amber: #ffc233;
+      --amber-soft: rgba(255, 194, 51, 0.16);
+      --amber-mid: rgba(255, 194, 51, 0.44);
+
+      /* 冰霜蓝 & 告警红 */
+      --cryo: #7ce8ff;
+      --cryo-soft: rgba(124, 232, 255, 0.18);
+      --cryo-mid: rgba(124, 232, 255, 0.48);
+      --danger: #ff2e55;
+      --danger-soft: rgba(255, 46, 85, 0.18);
+      --danger-mid: rgba(255, 46, 85, 0.48);
+
+      /* 文本与精密边框 */
+      --txt: #eef7ff;
+      --txt-sub: #8ba8bf;
+      --txt-muted: #4b6377;
+      --line: rgba(0, 229, 255, 0.20);
+      --line-dim: rgba(139, 168, 191, 0.13);
+      --line-faint: rgba(139, 168, 191, 0.06);
+      --glass-hi: rgba(255, 255, 255, 0.14);
+      --glass-lo: rgba(255, 255, 255, 0.02);
+      --led-off: rgba(139, 168, 191, 0.12);
+      --dial-track: rgba(139, 168, 191, 0.11);
+      --shadow: rgba(0, 0, 0, 0.78);
+
+      /* 字体栈 */
+      --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+      --sans: 'Cascadia Code', 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+    }
+
+    /* 主题 2：赛道赤红 CORSA */
+    html[data-theme="corsa"] {
+      --pri: #ff2a5f;
+      --pri-faint: rgba(255, 42, 95, 0.08);
+      --pri-soft: rgba(255, 42, 95, 0.18);
+      --pri-mid: rgba(255, 42, 95, 0.42);
+      --pri-hi: rgba(255, 42, 95, 0.85);
+      --hot: #ffb703;
+      --hot-faint: rgba(255, 183, 3, 0.09);
+      --hot-soft: rgba(255, 183, 3, 0.22);
+      --hot-mid: rgba(255, 183, 3, 0.50);
+      --hot-hi: rgba(255, 183, 3, 0.90);
+      --line: rgba(255, 42, 95, 0.22);
+    }
+
+    /* 主题 3：暗夜鎏金 PHANTOM */
+    html[data-theme="phantom"] {
+      --pri: #f5b942;
+      --pri-faint: rgba(245, 185, 66, 0.08);
+      --pri-soft: rgba(245, 185, 66, 0.17);
+      --pri-mid: rgba(245, 185, 66, 0.40);
+      --pri-hi: rgba(245, 185, 66, 0.84);
+      --sec: #00f0ff;
+      --sec-soft: rgba(0, 240, 255, 0.15);
+      --sec-mid: rgba(0, 240, 255, 0.38);
+      --hot: #ff3b30;
+      --hot-faint: rgba(255, 59, 48, 0.10);
+      --hot-soft: rgba(255, 59, 48, 0.24);
+      --hot-mid: rgba(255, 59, 48, 0.50);
+      --hot-hi: rgba(255, 59, 48, 0.90);
+      --line: rgba(245, 185, 66, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--txt);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      background:
+        radial-gradient(ellipse at 50% 0%, var(--pri-faint) 0%, transparent 58%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 52%, var(--bg-deep) 100%);
+    }
+
+    /* 背景透视地平线网格 + 粒子速度流 + 氮气云雾画布 */
+    #fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 点火与升挡全屏脉冲闪光层 */
+    .flash {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 48%, var(--hot-mid) 0%, var(--hot-soft) 40%, transparent 74%);
+    }
+
+    .flash.on {
+      animation: flashBang 0.42s ease-out forwards;
+    }
+
+    .flash.shift {
+      background: radial-gradient(circle at 50% 48%, var(--pri-soft) 0%, transparent 68%);
+      animation: shiftFlash 0.18s ease-out forwards;
+    }
+
+    @keyframes flashBang {
+      0%   { opacity: 0.95; transform: scale(0.97); }
+      30%  { opacity: 0.65; transform: scale(1.01); }
+      100% { opacity: 0; transform: scale(1.04); }
+    }
+
+    @keyframes shiftFlash {
+      0%   { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
+
+    /* ==================== 超跑全景座舱外壳 ==================== */
+    .cockpit {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1220px;
+      background: linear-gradient(160deg, var(--panel-a) 0%, var(--panel-b) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px 18px 12px;
+      box-shadow:
+        0 28px 80px var(--shadow),
+        0 0 42px var(--pri-faint),
+        inset 0 1px 0 var(--glass-hi);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* 四角精密激光瞄准框修饰 */
+    .cockpit::before,
+    .cockpit::after {
+      content: '';
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      transition: border-color 0.25s ease, filter 0.25s ease;
+      filter: drop-shadow(0 0 8px var(--pri));
+    }
+
+    .cockpit::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2.5px solid var(--pri);
+      border-left: 2.5px solid var(--pri);
+      border-top-left-radius: 20px;
+    }
+
+    .cockpit::after {
+      right: -1px;
+      bottom: -1px;
+      border-right: 2.5px solid var(--pri);
+      border-bottom: 2.5px solid var(--pri);
+      border-bottom-right-radius: 20px;
+    }
+
+    .cockpit.boosted {
+      border-color: var(--hot-mid);
+      box-shadow:
+        0 28px 86px var(--shadow),
+        0 0 54px var(--hot-soft),
+        inset 0 0 32px var(--hot-faint);
+      animation: chassisVib 0.11s infinite;
+    }
+
+    .cockpit.boosted::before,
+    .cockpit.boosted::after {
+      border-color: var(--hot);
+      filter: drop-shadow(0 0 10px var(--hot));
+    }
+
+    @keyframes chassisVib {
+      0%   { transform: translate(0, 0); }
+      25%  { transform: translate(-1.1px, 0.7px); }
+      50%  { transform: translate(1.1px, -0.8px); }
+      75%  { transform: translate(-0.8px, -0.7px); }
+      100% { transform: translate(0.9px, 0.8px); }
+    }
+
+    /* ==================== 顶置 F1 双侧汇聚换挡灯梁 & 导航栏 ==================== */
+    .top-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 11px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line-dim);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+    }
+
+    .pulse-core {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      background: var(--sec);
+      box-shadow: 0 0 12px var(--sec);
+      animation: coreBeat 1.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .cockpit.boosted .pulse-core {
+      background: var(--hot);
+      box-shadow: 0 0 14px var(--hot);
+      animation-duration: 0.35s;
+    }
+
+    @keyframes coreBeat {
+      0%, 100% { opacity: 1; transform: rotate(45deg) scale(1); }
+      50%      { opacity: 0.3; transform: rotate(45deg) scale(0.75); }
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--pri);
+      text-shadow: 0 0 12px var(--pri-mid);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--txt-muted);
+      padding: 2px 6px;
+      border: 1px solid var(--line-dim);
+      border-radius: 4px;
+      background: var(--track);
+    }
+
+    /* F1 方向盘双侧向中心汇聚式换挡灯带 (26颗) */
+    .f1-rev-bar {
+      display: grid;
+      grid-template-columns: repeat(26, 1fr);
+      gap: 3px;
+      max-width: 440px;
+      width: 100%;
+      justify-self: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--track);
+      border: 1px solid var(--line-dim);
+    }
+
+    .rev-dot {
+      height: 6px;
+      border-radius: 2px;
+      background: var(--led-off);
+      transition: background-color 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .rev-dot.c1 {
+      background: var(--sec);
+      box-shadow: 0 0 7px var(--sec);
+    }
+
+    .rev-dot.c2 {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .rev-dot.c3 {
+      background: var(--hot);
+      box-shadow: 0 0 10px var(--hot);
+    }
+
+    .rev-dot.c4 {
+      background: var(--pri);
+      box-shadow: 0 0 11px var(--pri);
+    }
+
+    .f1-rev-bar.limiter .rev-dot {
+      animation: limiterBlink 0.11s steps(2, end) infinite;
+    }
+
+    @keyframes limiterBlink {
+      0%   { opacity: 1; }
+      50%  { opacity: 0.18; }
+      100% { opacity: 1; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .clock-txt {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.09em;
+      color: var(--txt-sub);
+      margin-right: 3px;
+    }
+
+    .sys-pill {
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      border: 1px solid var(--pri-mid);
+      background: var(--pri-soft);
+      color: var(--pri);
+      box-shadow: 0 0 14px var(--pri-soft);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .sys-pill.arming {
+      border-color: var(--amber-mid);
+      background: var(--amber-soft);
+      color: var(--amber);
+      box-shadow: 0 0 16px var(--amber-soft);
+    }
+
+    .sys-pill.boosting {
+      border-color: var(--hot);
+      background: var(--hot-soft);
+      color: var(--hot);
+      box-shadow: 0 0 22px var(--hot-mid);
+    }
+
+    .sys-pill.refilling {
+      border-color: var(--sec-mid);
+      background: var(--sec-soft);
+      color: var(--sec);
+      box-shadow: 0 0 16px var(--sec-soft);
+    }
+
+    .sys-pill.cryo {
+      border-color: var(--cryo-mid);
+      background: var(--cryo-soft);
+      color: var(--cryo);
+      box-shadow: 0 0 16px var(--cryo-soft);
+    }
+
+    .sys-pill.out {
+      border-color: var(--danger-mid);
+      background: var(--danger-soft);
+      color: var(--danger);
+      box-shadow: 0 0 15px var(--danger-soft);
+    }
+
+    .tool-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--line-dim);
+      background: var(--card-b);
+      color: var(--txt-sub);
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--pri-mid);
+      color: var(--pri);
+    }
+
+    .tool-btn.on {
+      border-color: var(--pri);
+      background: var(--pri-soft);
+      color: var(--pri);
+      box-shadow: 0 0 12px var(--pri-soft);
+    }
+
+    /* ==================== 三联屏核心网格 (左反应舱 | 中全息圆盘 | 右遥测主控) ==================== */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 268px 1fr 318px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .wing-panel {
+      background: linear-gradient(180deg, var(--card-a) 0%, var(--card-b) 100%);
+      border: 1px solid var(--line-dim);
+      border-radius: 15px;
+      padding: 13px 13px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wing-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
+      color: var(--txt-sub);
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--line-faint);
+    }
+
+    .wing-hdr b {
+      color: var(--pri);
+      font-weight: 700;
+    }
+
+    /* ==================== 左翼：双联碳纤气瓶 + 动态流体汇流排 ==================== */
+    .tanks-stage {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .tank-unit {
+      background: var(--track);
+      border: 1px solid var(--line-dim);
+      border-radius: 11px;
+      padding: 9px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .tank-unit:hover {
+      border-color: var(--pri-mid);
+    }
+
+    .tank-unit.active {
+      border-color: var(--pri);
+      box-shadow: 0 0 18px var(--pri-soft), inset 0 0 14px var(--pri-faint);
+    }
+
+    .cockpit.boosted .tank-unit.active {
+      border-color: var(--hot);
+      box-shadow: 0 0 22px var(--hot-soft), inset 0 0 16px var(--hot-faint);
+    }
+
+    .tank-unit.isolated {
+      opacity: 0.46;
+      border-style: dashed;
+    }
+
+    .tank-unit.empty {
+      opacity: 0.38;
+      filter: saturate(0.2);
+    }
+
+    .t-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+    }
+
+    .t-id {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--txt);
+      letter-spacing: 0.06em;
+    }
+
+    .t-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      background: var(--sec-soft);
+      color: var(--sec);
+      border: 1px solid var(--sec-mid);
+      letter-spacing: 0.06em;
+    }
+
+    .t-badge.flowing {
+      background: var(--hot-soft);
+      color: var(--hot);
+      border-color: var(--hot-mid);
+    }
+
+    .t-badge.arming {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-mid);
+    }
+
+    .t-badge.filling {
+      background: var(--pri-soft);
+      color: var(--pri);
+      border-color: var(--pri-mid);
+    }
+
+    .t-badge.off,
+    .t-badge.empty {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-mid);
+    }
+
+    .cylinder-wrap {
+      flex: 1;
+      min-height: 168px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .cyl-gauge {
+      width: 24%;
+      height: 6px;
+      border-radius: 3px 3px 0 0;
+      background: var(--pri-mid);
+    }
+
+    .cyl-neck {
+      width: 48%;
+      height: 9px;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(90deg, var(--elev-b), var(--elev-a), var(--elev-b));
+      border: 1px solid var(--line);
+      border-bottom: none;
+    }
+
+    .cylinder {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      border-radius: 22px 22px 13px 13px;
+      border: 1px solid var(--line);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0px,
+          transparent 4px,
+          var(--line-faint) 4px,
+          var(--line-faint) 5px
+        ),
+        var(--bg-deep);
+      overflow: hidden;
+      box-shadow: inset 0 0 20px var(--shadow);
+    }
+
+    .cylinder.frost {
+      border-color: var(--cryo-mid);
+      box-shadow: inset 0 0 20px var(--cryo-soft), 0 0 10px var(--cryo-soft);
+    }
+
+    .heater-ring {
+      position: absolute;
+      inset: auto 0 12% 0;
+      height: 36%;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 5px,
+        var(--amber-soft) 5px,
+        var(--amber-mid) 7px
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 3;
+    }
+
+    .cockpit.heating .heater-ring {
+      opacity: 0.85;
+      animation: heatPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes heatPulse {
+      0%, 100% { opacity: 0.45; }
+      50%      { opacity: 0.95; }
+    }
+
+    .liq {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      background: linear-gradient(180deg, var(--pri) 0%, var(--sec) 100%);
+      box-shadow: 0 -4px 16px var(--pri-mid);
+      transition: background 0.3s ease;
+    }
+
+    .liq.low {
+      background: linear-gradient(180deg, var(--hot) 0%, var(--amber) 100%);
+      box-shadow: 0 -4px 16px var(--hot-mid);
+    }
+
+    .liq::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 0;
+      width: 200%;
+      height: 10px;
+      background-color: var(--pri);
+      opacity: 0.9;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0,6 Q15,0 30,6 T60,6 T90,6 T120,6 L120,12 L0,12 Z' fill='black'/%3E%3C/svg%3E");
+      -webkit-mask-size: 56px 10px;
+      -webkit-mask-repeat: repeat-x;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0,6 Q15,0 30,6 T60,6 T90,6 T120,6 L120,12 L0,12 Z' fill='black'/%3E%3C/svg%3E");
+      mask-size: 56px 10px;
+      mask-repeat: repeat-x;
+      animation: waveSlide 1.4s linear infinite;
+    }
+
+    .liq.low::before {
+      background-color: var(--hot);
+    }
+
+    @keyframes waveSlide {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-56px); }
+    }
+
+    .liq-bubbles {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 26% 76%, var(--glass-hi) 1.5px, transparent 2px),
+        radial-gradient(circle at 70% 52%, var(--glass-hi) 2px, transparent 2.5px),
+        radial-gradient(circle at 42% 28%, var(--glass-hi) 1.3px, transparent 2px);
+      background-size: 100% 78px;
+      opacity: 0.45;
+      animation: riseUp 3s linear infinite;
+    }
+
+    .tank-unit.active .liq-bubbles {
+      opacity: 0.92;
+      animation-duration: 0.65s;
+    }
+
+    @keyframes riseUp {
+      0%   { background-position: 0 0; }
+      100% { background-position: 0 -78px; }
+    }
+
+    .cyl-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to bottom, transparent calc(25% - 1px), var(--line-dim) 25%, transparent calc(25% + 1px)),
+        linear-gradient(to bottom, transparent calc(50% - 1px), var(--line-dim) 50%, transparent calc(50% + 1px)),
+        linear-gradient(to bottom, transparent calc(75% - 1px), var(--line-dim) 75%, transparent calc(75% + 1px));
+    }
+
+    .cyl-shine {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 11%;
+      width: 18%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--glass-hi) 0%, var(--glass-lo) 100%);
+      pointer-events: none;
+    }
+
+    .t-bot {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: var(--mono);
+    }
+
+    .t-pct {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--txt);
+    }
+
+    .t-bar {
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--txt-muted);
+    }
+
+    /* 动态 SVG 汇流排管路示意 + 总储量迷你舱 */
+    .manifold-flow {
+      background: var(--track);
+      border: 1px solid var(--line-faint);
+      border-radius: 10px;
+      padding: 7px 10px 8px;
+    }
+
+    .pipe-svg {
+      width: 100%;
+      height: 30px;
+      display: block;
+    }
+
+    .pipe-base {
+      fill: none;
+      stroke: var(--line-dim);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    .pipe-stream {
+      fill: none;
+      stroke: var(--pri);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 7 9;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .pipe-stream.on {
+      opacity: 1;
+      animation: pipeFlow 0.36s linear infinite;
+    }
+
+    .cockpit.boosted .pipe-stream.on {
+      stroke: var(--hot);
+      animation-duration: 0.16s;
+    }
+
+    @keyframes pipeFlow {
+      0%   { stroke-dashoffset: 16; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .reserve-strip {
+      margin-top: 4px;
+    }
+
+    .res-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--txt-sub);
+      margin-bottom: 4px;
+    }
+
+    .res-meta b {
+      color: var(--sec);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-deep);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .res-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--pri) 0%, var(--sec) 100%);
+      box-shadow: 0 0 10px var(--pri-mid);
+      transition: background 0.25s ease;
+    }
+
+    .res-fill.low {
+      background: linear-gradient(90deg, var(--danger) 0%, var(--hot) 100%);
+    }
+
+    /* 左翼快捷预设胶囊切换 */
+    .quick-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .qp-btn {
+      appearance: none;
+      padding: 6px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--line-dim);
+      background: var(--track);
+      color: var(--txt-sub);
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .qp-btn small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--txt-muted);
+      font-weight: 400;
+      margin-top: 1px;
+    }
+
+    .qp-btn:hover:not(:disabled) {
+      border-color: var(--pri-mid);
+      color: var(--txt);
+    }
+
+    .qp-btn.on {
+      border-color: var(--pri);
+      background: var(--pri-soft);
+      color: var(--pri);
+      box-shadow: 0 0 10px var(--pri-soft);
+    }
+
+    .qp-btn.on small {
+      color: var(--pri);
+    }
+
+    .qp-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ==================== 中置核心：全息双环矢量仪盘 ==================== */
+    .center-stage {
+      background:
+        radial-gradient(circle at 50% 48%, var(--pri-faint) 0%, transparent 64%),
+        linear-gradient(180deg, var(--card-a) 0%, var(--card-b) 100%);
+      border: 1px solid var(--line-dim);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cockpit.boosted .center-stage {
+      border-color: var(--hot-mid);
+      background:
+        radial-gradient(circle at 50% 48%, var(--hot-soft) 0%, transparent 64%),
+        linear-gradient(180deg, var(--card-a) 0%, var(--card-b) 100%);
+    }
+
+    .cockpit.cryo-lock .center-stage {
+      border-color: var(--cryo-mid);
+      box-shadow: inset 0 0 28px var(--cryo-soft);
+    }
+
+    .stage-top-hud {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt-sub);
+      z-index: 2;
+    }
+
+    .src-chip {
+      appearance: none;
+      padding: 3px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--pri-mid);
+      background: var(--pri-faint);
+      color: var(--pri);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      cursor: pointer;
+    }
+
+    .src-chip.gps {
+      border-color: var(--sec-mid);
+      background: var(--sec-soft);
+      color: var(--sec);
+    }
+
+    .sprint-timer {
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: var(--track);
+      border: 1px solid var(--line-dim);
+      font-variant-numeric: tabular-nums;
+      color: var(--txt-sub);
+    }
+
+    .sprint-timer b {
+      color: var(--sec);
+      margin-left: 4px;
+    }
+
+    /* 全息双环 SVG 容器 */
+    .dial-box {
+      position: relative;
+      width: clamp(238px, 27vw, 316px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .dial-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .arc-bg {
+      fill: none;
+      stroke: var(--dial-track);
+      stroke-linecap: round;
+    }
+
+    .arc-spd {
+      fill: none;
+      stroke: var(--pri);
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 8px var(--pri));
+      transition: stroke 0.2s ease;
+    }
+
+    .cockpit.boosted .arc-spd {
+      stroke: var(--hot);
+      filter: drop-shadow(0 0 11px var(--hot));
+    }
+
+    .arc-rpm {
+      fill: none;
+      stroke: var(--sec);
+      stroke-linecap: round;
+      opacity: 0.85;
+      transition: stroke 0.15s ease;
+    }
+
+    .arc-rpm.red {
+      stroke: var(--hot);
+    }
+
+    .dial-tick {
+      stroke: var(--line-dim);
+      stroke-width: 1.5;
+    }
+
+    .dial-tick.major {
+      stroke: var(--txt-sub);
+      stroke-width: 2;
+    }
+
+    .dial-num {
+      fill: var(--txt-muted);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .target-marker {
+      fill: var(--hot);
+      filter: drop-shadow(0 0 5px var(--hot));
+    }
+
+    /* 表盘中心数字读数叠层 */
+    .dial-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .gear-ring-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 6px;
+      background: var(--pri-soft);
+      border: 1px solid var(--pri-mid);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--pri);
+      margin-bottom: 4px;
+    }
+
+    .cockpit.boosted .gear-ring-badge {
+      background: var(--hot-soft);
+      border-color: var(--hot);
+      color: var(--hot);
+    }
+
+    .spd-hero {
+      position: relative;
+      font-family: var(--mono);
+      font-size: clamp(56px, 7.8vw, 88px);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--txt);
+      text-shadow: 0 0 26px var(--pri-soft);
+    }
+
+    .cockpit.boosted .spd-hero {
+      text-shadow: 0 0 32px var(--hot-mid);
+      animation: heroPulse 0.95s ease-in-out infinite;
+    }
+
+    @keyframes heroPulse {
+      0%        { transform: scale(1); }
+      15%       { transform: scale(1.09); }
+      30%       { transform: scale(1.015); }
+      46%       { transform: scale(1.055); }
+      72%, 100% { transform: scale(1); }
+    }
+
+    .spd-hero::before,
+    .spd-hero::after {
+      content: attr(data-val);
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spd-hero::before { color: var(--pri); }
+    .spd-hero::after  { color: var(--hot); }
+
+    .cockpit.boosted .spd-hero::before {
+      animation: trailLeft 0.46s ease-out infinite;
+    }
+
+    .cockpit.boosted .spd-hero::after {
+      animation: trailRight 0.46s ease-out infinite;
+    }
+
+    @keyframes trailLeft {
+      0%   { opacity: 0.56; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-17px, -2px) scale(1.05); }
+    }
+
+    @keyframes trailRight {
+      0%   { opacity: 0.56; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(17px, 2px) scale(1.05); }
+    }
+
+    .spd-unit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+      font-family: var(--mono);
+    }
+
+    .spd-unit {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--pri);
+    }
+
+    .cockpit.boosted .spd-unit {
+      color: var(--hot);
+    }
+
+    .rpm-readout {
+      font-size: 11.5px;
+      color: var(--txt-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 表盘底部 G 值 + 极速 + 实时状态横幅 */
+    .stage-bot-hud {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-faint);
+      font-family: var(--mono);
+      text-align: center;
+    }
+
+    .mini-kpi {
+      background: var(--track);
+      border: 1px solid var(--line-faint);
+      border-radius: 8px;
+      padding: 5px 6px;
+    }
+
+    .mini-kpi.clickable {
+      cursor: pointer;
+    }
+
+    .mini-kpi.clickable:hover {
+      border-color: var(--pri-mid);
+    }
+
+    .mini-kpi span {
+      display: block;
+      font-size: 9.5px;
+      color: var(--txt-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .mini-kpi b {
+      font-size: 13px;
+      color: var(--txt);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cockpit.boosted .mini-kpi.g-box b {
+      color: var(--hot);
+    }
+
+    /* ==================== 右翼：双通道示波器 + 四维遥测 + 战斗机点火台 ==================== */
+    .scope-card {
+      background: var(--track);
+      border: 1px solid var(--line-faint);
+      border-radius: 10px;
+      padding: 7px 9px 6px;
+    }
+
+    .scope-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--txt-muted);
+      margin-bottom: 4px;
+    }
+
+    .leg-tags {
+      display: flex;
+      gap: 9px;
+    }
+
+    .leg-spd { color: var(--pri); }
+    .leg-bst { color: var(--sec); }
+
+    #scope {
+      width: 100%;
+      height: 52px;
+      display: block;
+      border-radius: 5px;
+    }
+
+    .telem-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .t-box {
+      background: var(--track);
+      border: 1px solid var(--line-faint);
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .t-lbl {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--txt-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .t-val {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--txt);
+    }
+
+    .t-val small {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--txt-sub);
+    }
+
+    .t-val.hot { color: var(--hot); text-shadow: 0 0 9px var(--hot-mid); }
+    .t-val.cryo { color: var(--cryo); text-shadow: 0 0 9px var(--cryo-mid); }
+    .t-val.warm { color: var(--amber); }
+
+    .t-bar-bg {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--bg-deep);
+      overflow: hidden;
+    }
+
+    .t-bar-fg {
+      height: 100%;
+      width: 25%;
+      background: var(--pri);
+      transition: width 0.1s linear, background-color 0.2s ease;
+    }
+
+    /* 喷射触发方式切换 (LATCH 锁止连喷 / HOLD 按住点喷) */
+    .trigger-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trig-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--txt-muted);
+    }
+
+    .trig-pills {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--track);
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--line-dim);
+    }
+
+    .tm-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--txt-muted);
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tm-btn.on {
+      background: var(--pri-soft);
+      color: var(--pri);
+    }
+
+    /* 战斗机主点火扳机按钮 */
+    .master-trigger {
+      position: relative;
+      appearance: none;
+      width: 100%;
+      height: 68px;
+      border-radius: 12px;
+      border: 1.5px solid var(--pri);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0px,
+          transparent 11px,
+          var(--pri-faint) 11px,
+          var(--pri-faint) 22px
+        ),
+        linear-gradient(180deg, var(--pri-soft) 0%, var(--bg-deep) 100%);
+      color: var(--pri);
+      font-family: var(--sans);
+      font-size: 18.5px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      box-shadow:
+        0 0 26px var(--pri-soft),
+        inset 0 1px 0 var(--glass-hi);
+      transition: all 0.15s ease;
+      touch-action: none;
+    }
+
+    .master-trigger > * {
+      pointer-events: none;
+    }
+
+    .master-trigger small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      opacity: 0.78;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .master-trigger:hover:not(.locked) {
+      box-shadow: 0 0 36px var(--pri-mid), inset 0 0 16px var(--pri-soft);
+      transform: translateY(-1px);
+    }
+
+    .master-trigger.engaged {
+      border-color: var(--hot);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0px,
+          transparent 11px,
+          var(--hot-faint) 11px,
+          var(--hot-faint) 22px
+        ),
+        linear-gradient(180deg, var(--hot-mid) 0%, var(--hot-soft) 100%);
+      color: var(--txt);
+      text-shadow: 0 0 14px var(--hot);
+      box-shadow: 0 0 34px var(--hot-mid), inset 0 0 20px var(--hot-soft);
+    }
+
+    .master-trigger.locked {
+      opacity: 0.46;
+      border-color: var(--line-dim);
+      background: var(--track);
+      color: var(--txt-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* 三联战术副控键：吹扫 PURGE / 暖瓶 HEATER / 补气 REFILL */
+    .aux-tactical {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .aux-btn {
+      appearance: none;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--line-dim);
+      background: var(--track);
+      color: var(--txt-sub);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: all 0.16s ease;
+    }
+
+    .aux-btn small {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+      opacity: 0.72;
+    }
+
+    .aux-btn.purge-b {
+      border-color: var(--cryo-mid);
+      color: var(--cryo);
+    }
+
+    .aux-btn.purge-b:hover:not(.locked) {
+      background: var(--cryo-soft);
+      box-shadow: 0 0 14px var(--cryo-soft);
+    }
+
+    .aux-btn.heat-b {
+      border-color: var(--amber-mid);
+      color: var(--amber);
+    }
+
+    .aux-btn.heat-b.on {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      box-shadow: 0 0 15px var(--amber-soft);
+    }
+
+    .aux-btn.refill-b {
+      border-color: var(--sec-mid);
+      color: var(--sec);
+    }
+
+    .aux-btn.refill-b:hover:not(.locked) {
+      background: var(--sec-soft);
+      box-shadow: 0 0 14px var(--sec-soft);
+    }
+
+    .aux-btn.locked {
+      opacity: 0.38;
+      border-color: var(--line-dim);
+      color: var(--txt-muted);
+      cursor: not-allowed;
+    }
+
+    /* ==================== 底部紧凑 ECU 遥测日志流 & 快捷键栏 ==================== */
+    .bottom-ribbon {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--track);
+      border: 1px solid var(--line-dim);
+      border-radius: 10px;
+      padding: 7px 12px;
+    }
+
+    .ecu-log {
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.52;
+      max-height: 52px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .ecu-line {
+      color: var(--txt-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ecu-line .ts { color: var(--txt-muted); margin-right: 6px; }
+    .ecu-line.ok  { color: var(--sec); }
+    .ecu-line.hot { color: var(--hot); }
+    .ecu-line.warn { color: var(--amber); }
+
+    .hotkeys {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--txt-muted);
+    }
+
+    .hotkeys kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--line-dim);
+      background: var(--card-b);
+      color: var(--txt-sub);
+      font-size: 10px;
+      margin-right: 3px;
+    }
+
+    /* ==================== 抽屉式 ECU 深度调校面板 (.settings) ==================== */
+    .backdrop {
+      position: fixed;
+      inset: -100vh -100vw;
+      z-index: 25;
+      background: var(--backdrop);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tuning-drawer {
+      position: absolute;
+      top: 52px;
+      right: 16px;
+      width: 400px;
+      max-height: calc(100dvh - 84px);
+      overflow-y: auto;
+      z-index: 30;
+      background: linear-gradient(165deg, var(--elev-a) 0%, var(--elev-b) 100%);
+      border: 1px solid var(--pri-mid);
+      border-radius: 14px;
+      padding: 14px 15px 15px;
+      box-shadow: 0 28px 64px var(--shadow), 0 0 28px var(--pri-soft);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .tuning-drawer.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .drw-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      color: var(--pri);
+    }
+
+    .drw-close {
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--line-dim);
+      background: transparent;
+      color: var(--txt-sub);
+      cursor: pointer;
+    }
+
+    .drw-close:hover {
+      border-color: var(--hot-mid);
+      color: var(--hot);
+    }
+
+    .drw-sec {
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--line-dim);
+    }
+
+    .drw-sec:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .drw-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      color: var(--txt-sub);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-row.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-opt {
+      appearance: none;
+      padding: 6px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--line-dim);
+      background: var(--track);
+      color: var(--txt-sub);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-opt.on {
+      border-color: var(--pri);
+      background: var(--pri-soft);
+      color: var(--pri);
+    }
+
+    .param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4.5px 0;
+      gap: 8px;
+    }
+
+    .param-lbl span {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+
+    .param-lbl small {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--txt-muted);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .st-btn {
+      appearance: none;
+      width: 27px;
+      height: 27px;
+      border-radius: 6px;
+      border: 1px solid var(--line-dim);
+      background: var(--track);
+      color: var(--pri);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .st-btn:hover {
+      background: var(--pri-soft);
+      border-color: var(--pri);
+    }
+
+    .st-inp {
+      width: 64px;
+      height: 27px;
+      border-radius: 6px;
+      border: 1px solid var(--line-dim);
+      background: var(--track);
+      color: var(--txt);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .st-inp::-webkit-outer-spin-button,
+    .st-inp::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .st-unit {
+      width: 32px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--txt-sub);
+    }
+
+    .val-box {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--track);
+      border: 1px solid var(--line-dim);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--sec);
+    }
+
+    .val-box.warn {
+      color: var(--amber);
+      border-color: var(--amber-mid);
+      background: var(--amber-soft);
+    }
+
+    .rst-btn {
+      margin-top: 9px;
+      width: 100%;
+      height: 33px;
+      border-radius: 7px;
+      border: 1px dashed var(--line);
+      background: transparent;
+      color: var(--txt-sub);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .rst-btn:hover {
+      border-color: var(--hot-mid);
+      color: var(--hot);
+      background: var(--hot-faint);
+    }
+
+    /* ==================== 固定横屏缩放舞台（所有屏幕比例统一排版，零换行、零裁切、零重叠） ==================== */
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      display: block;
+      padding: 0;
+    }
+
+    #safeProbe {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      right: env(safe-area-inset-right, 0px);
+      bottom: env(safe-area-inset-bottom, 0px);
+      left: env(safe-area-inset-left, 0px);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .stage-anchor {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 2;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .cockpit {
+      width: 1040px;
+      height: 480px;
+      max-width: none;
+      display: flex;
+      flex-direction: column;
+      padding: 11px 16px 9px;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .top-bar {
+      flex-shrink: 0;
+      height: 40px;
+      padding-bottom: 8px;
+      margin-bottom: 9px;
+      white-space: nowrap;
+    }
+
+    .f1-rev-bar {
+      max-width: 400px;
+    }
+
+    .deck-grid {
+      flex: 1;
+      min-height: 0;
+      grid-template-columns: 262px 1fr 318px;
+      gap: 12px;
+    }
+
+    .wing-panel,
+    .center-stage {
+      min-height: 0;
+      padding: 10px 11px;
+      gap: 7px;
+    }
+
+    .wing-hdr {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      padding-bottom: 6px;
+    }
+
+    /* 左翼：双瓶 + 汇流排 + 预设，纵向严格预算 */
+    .tanks-stage {
+      min-height: 0;
+      gap: 8px;
+    }
+
+    .tank-unit {
+      min-height: 0;
+      padding: 7px 7px 6px;
+      gap: 5px;
+    }
+
+    .t-top,
+    .t-bot {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .t-id {
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .t-badge {
+      font-size: 8.5px;
+      padding: 1px 4px;
+    }
+
+    .t-pct {
+      font-size: 17px;
+    }
+
+    .cylinder-wrap {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .cylinder {
+      min-height: 0;
+    }
+
+    .manifold-flow {
+      flex-shrink: 0;
+      padding: 5px 9px 7px;
+    }
+
+    .pipe-svg {
+      height: 22px;
+    }
+
+    .res-meta {
+      white-space: nowrap;
+      font-size: 10px;
+    }
+
+    .quick-presets {
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .qp-btn {
+      padding: 4px 3px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* 中置：表盘直径按纵向预算锁定 262px，中心读数严格收于内环内 */
+    .stage-top-hud,
+    .stage-bot-hud {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dial-box {
+      width: 262px;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .dial-center {
+      margin-top: 4px;
+    }
+
+    .gear-ring-badge {
+      font-size: 10.5px;
+      padding: 1px 8px;
+      margin-bottom: 3px;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+
+    .spd-hero {
+      font-size: 60px;
+    }
+
+    .spd-unit-row {
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .spd-unit {
+      font-size: 13px;
+    }
+
+    .rpm-readout {
+      font-size: 10.5px;
+    }
+
+    .stage-bot-hud {
+      gap: 7px;
+      padding-top: 6px;
+    }
+
+    .mini-kpi {
+      padding: 4px 5px;
+    }
+
+    .mini-kpi span {
+      font-size: 9px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-kpi b {
+      font-size: 12.5px;
+    }
+
+    /* 右翼：示波器 + 四维遥测 + 扳机，纵向严格预算 */
+    .right-wing {
+      justify-content: space-between;
+    }
+
+    .scope-card {
+      flex-shrink: 0;
+      padding: 5px 8px 5px;
+    }
+
+    .scope-legend {
+      white-space: nowrap;
+      margin-bottom: 3px;
+    }
+
+    #scope {
+      height: 38px;
+    }
+
+    .telem-grid {
+      flex-shrink: 0;
+      gap: 7px;
+    }
+
+    .t-box {
+      padding: 5px 8px;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .t-val {
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .trigger-deck {
+      flex-shrink: 0;
+      gap: 7px;
+    }
+
+    .trig-mode-row {
+      white-space: nowrap;
+    }
+
+    .tm-btn {
+      white-space: nowrap;
+      padding: 3px 8px;
+    }
+
+    .master-trigger {
+      height: 50px;
+      font-size: 16px;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+    }
+
+    .master-trigger small {
+      font-size: 8.5px;
+      margin-top: 2px;
+    }
+
+    .aux-btn {
+      height: 38px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* 底部：2 行完整日志 + 快捷键，固定高度不压缩 */
+    .bottom-ribbon {
+      flex-shrink: 0;
+      height: 42px;
+      margin-top: 8px;
+      padding: 4px 12px;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+    }
+
+    .ecu-log {
+      height: 34px;
+      max-height: 34px;
+      line-height: 16px;
+      gap: 2px;
+      justify-content: center;
+    }
+
+    .ecu-line {
+      flex-shrink: 0;
+      height: 16px;
+      line-height: 16px;
+    }
+
+    .hotkeys {
+      white-space: nowrap;
+      flex-wrap: nowrap;
+      gap: 8px;
+      font-size: 10px;
+    }
+
+    .tuning-drawer {
+      top: 50px;
+      max-height: calc(100% - 62px);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    html.carplay-screen .hotkeys,
+    html.carplay-screen #fsBtn {
+      display: none !important;
+    }
+
+    .hud-ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="safeProbe" aria-hidden="true"></div>
+  <!-- 3D 透视速度地平线 + 径向跃迁粒子 + 双股冰雾喷射画布 -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- 点火冲击波与升挡回火闪光 -->
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <!-- APEX-OS 超跑全息氮气座舱 -->
+  <div class="stage-anchor" id="stageAnchor">
+  <main class="cockpit" id="cockpit">
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- 顶置状态与 F1 双侧汇聚换挡灯梁 -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <span class="pulse-core" aria-hidden="true"></span>
+        <span class="brand-title">APEX // N₂O</span>
+        <span class="brand-sub">OS v2.0</span>
+      </div>
+
+      <!-- 26颗双侧向中心汇聚式换挡指示灯 -->
+      <div class="f1-rev-bar" id="revBar" aria-hidden="true"></div>
+
+      <div class="top-actions">
+        <span class="clock-txt" id="clock">00:00:00</span>
+        <button type="button" class="sys-pill" id="sysPill" title="点击输出 ECU 快照">STANDBY</button>
+        <button type="button" class="tool-btn on" id="sfxBtn" title="引擎声浪与排气管回火音效">
+          <svg class="hud-ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path id="sfxW1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path id="sfxW2" d="M19 5a10 10 0 0 1 0 14"/></svg>
+        </button>
+        <button type="button" class="tool-btn" id="fsBtn" title="全屏车载 HUD">
+          <svg class="hud-ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        <button type="button" class="tool-btn" id="gearBtn" title="ECU 调校设置">
+          <svg class="hud-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ECU 深度调校抽屉面板 -->
+    <aside class="tuning-drawer" id="drawer" aria-label="ECU 深度调校设置">
+      <div class="drw-head">
+        <span>ECU TUNING // 推进系统调校</span>
+        <button type="button" class="drw-close" id="closeDrawerBtn">✕</button>
+      </div>
+
+      <div class="drw-sec">
+        <div class="drw-title"><span>座舱霓虹氛围主题</span><span>AMBIENT</span></div>
+        <div class="seg-row" id="themeGroup">
+          <button type="button" class="seg-opt on" data-theme-opt="cyber">兰博电青</button>
+          <button type="button" class="seg-opt" data-theme-opt="corsa">法拉利红</button>
+          <button type="button" class="seg-opt" data-theme-opt="phantom">暗夜鎏金</button>
+        </div>
+      </div>
+
+      <div class="drw-sec">
+        <div class="drw-title"><span>车速信号源 &amp; 并列策略</span><span>SOURCE &amp; STAGE</span></div>
+        <div class="seg-row two" style="margin-bottom: 7px;">
+          <button type="button" class="seg-opt on" data-mode="sim">SIM 模拟巡航</button>
+          <button type="button" class="seg-opt" data-mode="real">GPS 卫星实测</button>
+        </div>
+        <div class="seg-row two">
+          <button type="button" class="seg-opt on" data-bmode="single">SINGLE 单瓶择优</button>
+          <button type="button" class="seg-opt" data-bmode="double">DUAL 双瓶齐喷</button>
+        </div>
+      </div>
+
+      <div class="drw-sec">
+        <div class="drw-title"><span>推进曲线与电磁阀参数</span><span>MAP CONFIG</span></div>
+
+        <div class="param-row">
+          <div class="param-lbl"><span>目标极速</span><small>BOOST TARGET</small></div>
+          <div class="stepper">
+            <button type="button" class="st-btn" data-step="target" data-dir="-1">−</button>
+            <input type="number" class="st-inp" id="inp-target" min="140" max="480" step="5" />
+            <button type="button" class="st-btn" data-step="target" data-dir="1">+</button>
+            <span class="st-unit">km/h</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-lbl"><span>全压爬升时间</span><small>RAMP TIME</small></div>
+          <div class="stepper">
+            <button type="button" class="st-btn" data-step="ramp" data-dir="-1">−</button>
+            <input type="number" class="st-inp" id="inp-ramp" min="1" max="20" step="0.5" />
+            <button type="button" class="st-btn" data-step="ramp" data-dir="1">+</button>
+            <span class="st-unit">s</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-lbl"><span>单瓶满喷续航</span><small>DRAIN TIME</small></div>
+          <div class="stepper">
+            <button type="button" class="st-btn" data-step="drainTime" data-dir="-1">−</button>
+            <input type="number" class="st-inp" id="inp-drainTime" min="2" max="30" step="0.2" />
+            <button type="button" class="st-btn" data-step="drainTime" data-dir="1">+</button>
+            <span class="st-unit">s/瓶</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-lbl"><span>高压补气耗时</span><small>REFILL (0=瞬满)</small></div>
+          <div class="stepper">
+            <button type="button" class="st-btn" data-step="refillTime" data-dir="-1">−</button>
+            <input type="number" class="st-inp" id="inp-refillTime" min="0" max="15" step="0.5" />
+            <button type="button" class="st-btn" data-step="refillTime" data-dir="1">+</button>
+            <span class="st-unit">s</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-lbl"><span>电磁阀建压延时</span><small>VALVE ARMING</small></div>
+          <div class="stepper">
+            <button type="button" class="st-btn" data-step="armingTime" data-dir="-1">−</button>
+            <input type="number" class="st-inp" id="inp-armingTime" min="0" max="3" step="0.05" />
+            <button type="button" class="st-btn" data-step="armingTime" data-dir="1">+</button>
+            <span class="st-unit">s</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-lbl"><span>收油风阻衰减</span><small>COAST DECAY</small></div>
+          <div class="stepper">
+            <button type="button" class="st-btn" data-step="fall" data-dir="-1">−</button>
+            <input type="number" class="st-inp" id="inp-fall" min="0.5" max="15" step="0.5" />
+            <button type="button" class="st-btn" data-step="fall" data-dir="1">+</button>
+            <span class="st-unit">s</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-lbl"><span>最低启动门限</span><small>MIN LAUNCH SPD</small></div>
+          <div class="stepper">
+            <button type="button" class="st-btn" data-step="minStart" data-dir="-1">−</button>
+            <input type="number" class="st-inp" id="inp-minStart" min="0" max="260" step="10" />
+            <button type="button" class="st-btn" data-step="minStart" data-dir="1">+</button>
+            <span class="st-unit">km/h</span>
+          </div>
+        </div>
+
+        <div class="param-row" style="margin-top: 4px;">
+          <div class="param-lbl"><span>低温冰堵断阀保护</span><small>&lt;-18°C 保护 · &gt;-8°C 解锁</small></div>
+          <button type="button" class="seg-opt on" id="protectBtn" style="padding: 5px 12px;">开启 ON</button>
+        </div>
+      </div>
+
+      <div class="drw-sec">
+        <div class="val-box" id="valBox">✓ ECU MAP 校验通过，喷嘴脉宽与变速箱齿比匹配正常。</div>
+        <button type="button" class="rst-btn" id="resetBtn">↺ 恢复 APEX 出厂调校 // FACTORY RESET</button>
+      </div>
+    </aside>
+
+    <!-- ==================== 三联屏主体 ==================== -->
+    <section class="deck-grid">
+      <!-- 左翼：双联反应气瓶 + 动态流体汇流管路 + 快捷模式 -->
+      <div class="wing-panel left-wing">
+        <div class="wing-hdr">
+          <span>CRYO TANKS // 反应舱</span>
+          <b id="stageTag">SINGLE</b>
+        </div>
+
+        <div class="tanks-stage">
+          <!-- A瓶 -->
+          <div class="tank-unit" id="tankUnit-0" title="点击可单独开关 #A 瓶阀门">
+            <div class="t-top">
+              <span class="t-id">TANK-A</span>
+              <span class="t-badge" id="tBadge-0">READY</span>
+            </div>
+            <div class="cylinder-wrap">
+              <div class="cyl-gauge"></div>
+              <div class="cyl-neck"></div>
+              <div class="cylinder" id="cyl-0">
+                <div class="heater-ring"></div>
+                <div class="liq" id="liq-0" style="height: 100%;">
+                  <div class="liq-bubbles"></div>
+                </div>
+                <div class="cyl-ticks"></div>
+                <div class="cyl-shine"></div>
+              </div>
+            </div>
+            <div class="t-bot">
+              <span class="t-pct" id="tPct-0">100%</span>
+              <span class="t-bar" id="tBar-0">64.0 bar</span>
+            </div>
+          </div>
+
+          <!-- B瓶 -->
+          <div class="tank-unit" id="tankUnit-1" title="点击可单独开关 #B 瓶阀门">
+            <div class="t-top">
+              <span class="t-id">TANK-B</span>
+              <span class="t-badge" id="tBadge-1">READY</span>
+            </div>
+            <div class="cylinder-wrap">
+              <div class="cyl-gauge"></div>
+              <div class="cyl-neck"></div>
+              <div class="cylinder" id="cyl-1">
+                <div class="heater-ring"></div>
+                <div class="liq" id="liq-1" style="height: 100%;">
+                  <div class="liq-bubbles"></div>
+                </div>
+                <div class="cyl-ticks"></div>
+                <div class="cyl-shine"></div>
+              </div>
+            </div>
+            <div class="t-bot">
+              <span class="t-pct" id="tPct-1">100%</span>
+              <span class="t-bar" id="tBar-1">64.0 bar</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 动态 Y 型氮气汇流排与总储量 -->
+        <div class="manifold-flow">
+          <svg class="pipe-svg" viewBox="0 0 220 30" preserveAspectRatio="none" aria-hidden="true">
+            <path class="pipe-base" d="M 52 2 L 52 14 Q 52 20 60 20 L 110 20 L 110 29" />
+            <path class="pipe-base" d="M 168 2 L 168 14 Q 168 20 160 20 L 110 20 L 110 29" />
+            <path class="pipe-stream" id="pipeA" d="M 52 2 L 52 14 Q 52 20 60 20 L 110 20 L 110 29" />
+            <path class="pipe-stream" id="pipeB" d="M 168 2 L 168 14 Q 168 20 160 20 L 110 20 L 110 29" />
+            <circle cx="110" cy="20" r="3.8" fill="var(--pri)" />
+          </svg>
+          <div class="reserve-strip">
+            <div class="res-meta">
+              <span id="burnEst">可用续航 8.2s</span>
+              <b id="totalRes">100%</b>
+            </div>
+            <div class="res-track">
+              <div class="res-fill" id="resFill" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 左翼一键赛道模式切换 (快捷键 1 / 2 / 3) -->
+        <div class="quick-presets">
+          <button type="button" class="qp-btn" data-preset="street">街道<small>1 · 200</small></button>
+          <button type="button" class="qp-btn" data-preset="track">赛道<small>2 · 330</small></button>
+          <button type="button" class="qp-btn" data-preset="drag">直线王<small>3 · 400</small></button>
+        </div>
+      </div>
+
+      <!-- 中置核心：全息双环矢量转速/车速仪盘 -->
+      <div class="center-stage">
+        <div class="stage-top-hud">
+          <button type="button" class="src-chip" id="srcChip" title="切换 SIM/GPS (快捷键 M)">SIM · 巡航信号</button>
+          <span class="sprint-timer">冲刺计时<b id="sprintTxt">READY</b></span>
+        </div>
+
+        <!-- 矢量双同心圆弧仪盘 (外环车速 0-480 / 内环转速 0-9000 RPM) -->
+        <div class="dial-box">
+          <svg class="dial-svg" viewBox="0 0 300 300" id="dialSvg" aria-hidden="true">
+            <g id="dialTicks"></g>
+            <!-- 外环车速底轨与动态光弧 -->
+            <path class="arc-bg" id="arcSpdBg" stroke-width="10" />
+            <path class="arc-spd" id="arcSpdFg" stroke-width="10" />
+            <!-- 内环引擎 RPM 底轨与动态光弧 -->
+            <path class="arc-bg" id="arcRpmBg" stroke-width="5" />
+            <path class="arc-rpm" id="arcRpmFg" stroke-width="5" />
+            <!-- 目标车速三角游标 -->
+            <polygon class="target-marker" id="targetMarker" points="0,-6 -5,4 5,4" />
+          </svg>
+
+          <div class="dial-center">
+            <div class="gear-ring-badge">
+              <span id="gearTxt">GEAR 3</span>
+              <span>·</span>
+              <span id="modeSubTxt">CRUISE</span>
+            </div>
+            <div class="spd-hero" id="spdHero" data-val="120">120</div>
+            <div class="spd-unit-row">
+              <span class="spd-unit">KM/H</span>
+              <span class="rpm-readout" id="rpmTxt">4150 RPM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bot-hud">
+          <div class="mini-kpi g-box">
+            <span>纵向过载 G</span>
+            <b id="kpiG">+0.00 G</b>
+          </div>
+          <div class="mini-kpi">
+            <span>目标 TARGET</span>
+            <b id="kpiTarget">330 KM/H</b>
+          </div>
+          <div class="mini-kpi clickable" id="vMaxBox" title="点击清零极速记录">
+            <span>极速 V-MAX ↺</span>
+            <b id="kpiVmax">120 KM/H</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右翼：双通道示波器 + 四维遥测 + 战斗机点火扳机 -->
+      <div class="wing-panel right-wing">
+        <div class="wing-hdr">
+          <span>TELEMETRY // 遥测</span>
+          <b id="afrState">ECU OK</b>
+        </div>
+
+        <!-- 双通道实时波形图 -->
+        <div class="scope-card">
+          <div class="scope-legend">
+            <span>LIVE TRACE (7.5s)</span>
+            <div class="leg-tags">
+              <span class="leg-spd">━ SPEED</span>
+              <span class="leg-bst">━ BOOST P</span>
+            </div>
+          </div>
+          <canvas id="scope" aria-hidden="true"></canvas>
+        </div>
+
+        <!-- 四维遥测矩阵 -->
+        <div class="telem-grid">
+          <div class="t-box">
+            <span class="t-lbl"><span>推力</span><span>THRUST</span></span>
+            <span class="t-val" id="valThrust"><span id="numThrust">2.1</span> <small>kN</small></span>
+            <div class="t-bar-bg"><div class="t-bar-fg" id="barThrust"></div></div>
+          </div>
+
+          <div class="t-box">
+            <span class="t-lbl"><span>歧管压力</span><span>BOOST</span></span>
+            <span class="t-val" id="valManifold"><span id="numManifold">1.12</span> <small>bar</small></span>
+            <div class="t-bar-bg"><div class="t-bar-fg" id="barManifold"></div></div>
+          </div>
+
+          <div class="t-box">
+            <span class="t-lbl"><span>瓶体温度</span><span id="tempZone">OPT</span></span>
+            <span class="t-val" id="valTemp"><span id="numTemp">24.0</span> <small>°C</small></span>
+            <div class="t-bar-bg"><div class="t-bar-fg" id="barTemp"></div></div>
+          </div>
+
+          <div class="t-box">
+            <span class="t-lbl"><span>喷射流量</span><span>N₂O FLOW</span></span>
+            <span class="t-val" id="valFlow"><span id="numFlow">0</span> <small>g/s</small></span>
+            <div class="t-bar-bg"><div class="t-bar-fg" id="barFlow"></div></div>
+          </div>
+        </div>
+
+        <!-- 主控点火扳机 + 锁止/点喷模式切换 + 三联副控键 -->
+        <div class="trigger-deck">
+          <div class="trig-mode-row">
+            <span>TRIGGER // 扳机逻辑</span>
+            <div class="trig-pills">
+              <button type="button" class="tm-btn on" data-tmode="latch" title="单击持续推进，再次单击中止">锁止连喷</button>
+              <button type="button" class="tm-btn" data-tmode="hold" title="按住按钮或空格键喷射，松手即停">按住点喷</button>
+            </div>
+          </div>
+
+          <button type="button" class="master-trigger" id="boostBtn">
+            <span id="boostMainTxt">⚡ 启动氮气推进</span>
+            <small id="boostSub">CLICK OR SPACE TO IGNITE</small>
+          </button>
+
+          <div class="aux-tactical">
+            <button type="button" class="aux-btn purge-b" id="purgeBtn" title="排空管路气阻喷出双股冷雾 (P)">
+              <span>💨 吹扫</span>
+              <small>PURGE [P]</small>
+            </button>
+            <button type="button" class="aux-btn heat-b" id="heaterBtn" title="开启电热暖瓶毯提升气瓶温压 (H)">
+              <span>🔥 暖瓶</span>
+              <small id="heatSub">HEATER [H]</small>
+            </button>
+            <button type="button" class="aux-btn refill-b" id="refillBtn" title="加注液态一氧化二氮 (R)">
+              <span>⟲ 补气</span>
+              <small id="refillSub">REFILL [R]</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部紧凑日志与快捷键图例 -->
+    <footer class="bottom-ribbon">
+      <div class="ecu-log" id="ecuLog" aria-live="polite"></div>
+      <div class="hotkeys">
+        <span><kbd>SPACE</kbd>推进</span>
+        <span><kbd>P</kbd>吹扫</span>
+        <span><kbd>H</kbd>暖瓶</span>
+        <span><kbd>R</kbd>补气</span>
+        <span><kbd>1/2/3</kbd>预设</span>
+        <span><kbd>M</kbd>信号</span>
+      </div>
+    </footer>
+  </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== 核心常量与调校预设 ==================== */
+      const STORAGE_KEY = 'nitro_apex_os_v2';
+      const MAX_LOGS = 2;
+      const AMBIENT = 24.0;
+      const HEATER_MAX_TEMP = 31.5;
+      const CRUISE_SPEED = 120.0;
+      const MAX_DIAL_SPEED = 480;
+      const REV_DOTS = 26;
+
+      /* 6速序列式变速箱各挡极速齿比节点 (km/h) */
+      const GEAR_TOPS = [0, 74, 132, 196, 268, 352, 485];
+
+      const DEFAULTS = Object.freeze({
+        mode: 'sim',
+        boostMode: 'single',
+        triggerMode: 'latch',
+        target: 330,
+        ramp: 5,
+        drainTime: 8.2,
+        refillTime: 3,
+        armingTime: 0.35,
+        fall: 3,
+        minStart: 0,
+        protect: true,
+        theme: 'cyber',
+        sfx: true
+      });
+
+      const PRESETS = Object.freeze({
+        street: { name: '街道推进', target: 200, ramp: 6, drainTime: 10, boostMode: 'single', refillTime: 4, armingTime: 0.45, fall: 3, minStart: 40 },
+        track:  { name: '赛道刷圈', target: 330, ramp: 5, drainTime: 8.2, boostMode: 'double', refillTime: 3, armingTime: 0.3, fall: 1.6, minStart: 80 },
+        drag:   { name: '直线加速王', target: 400, ramp: 3, drainTime: 6, boostMode: 'double', refillTime: 2, armingTime: 0.15, fall: 7.5, minStart: 100 }
+      });
+
+      const LIMITS = Object.freeze({
+        target:     { min: 140, max: 480, step: 5,    dec: 0 },
+        ramp:       { min: 1,   max: 20,  step: 0.5,  dec: 1 },
+        drainTime:  { min: 2,   max: 30,  step: 0.2,  dec: 1 },
+        refillTime: { min: 0,   max: 15,  step: 0.5,  dec: 1 },
+        armingTime: { min: 0,   max: 3,   step: 0.05, dec: 2 },
+        fall:       { min: 0.5, max: 15,  step: 0.5,  dec: 1 },
+        minStart:   { min: 0,   max: 260, step: 10,   dec: 0 }
+      });
+
+      /* ==================== 全局状态机对象 S ==================== */
+      const S = {
+        mode: DEFAULTS.mode,
+        boostMode: DEFAULTS.boostMode,
+        triggerMode: DEFAULTS.triggerMode,
+        target: DEFAULTS.target,
+        ramp: DEFAULTS.ramp,
+        drainTime: DEFAULTS.drainTime,
+        refillTime: DEFAULTS.refillTime,
+        armingTime: DEFAULTS.armingTime,
+        fall: DEFAULTS.fall,
+        minStart: DEFAULTS.minStart,
+        protect: DEFAULTS.protect,
+        theme: DEFAULTS.theme,
+        sfx: DEFAULTS.sfx,
+
+        nitro: [100, 100],
+        tankEnabled: [true, true],
+        actives: [],
+
+        shown: CRUISE_SPEED,
+        vMax: CRUISE_SPEED,
+        rpm: 4150,
+        gear: 3,
+        prevGear: 3,
+        gForce: 0,
+
+        arming: false,
+        armingT: 0,
+        boosting: false,
+        boostStart: CRUISE_SPEED,
+        boostT: 0,
+        sprintReached: null,
+
+        refilling: false,
+        refillT: 0,
+        refillFrom: [100, 100],
+        cooling: false,
+        heating: false,
+
+        thrust: 2.1,
+        boostP: 1.12,
+        temp: AMBIENT,
+        flowGs: 0,
+
+        gpsWatchId: null,
+        gpsSpeed: 0,
+        gpsFixed: false,
+        jitterVal: 0,
+        jitterGoal: 0,
+        jitterT: 0,
+        roadOffset: 0,
+        drawerOpen: false,
+        holdingKey: false,
+        logs: [],
+        trace: [],
+        traceT: 0
+      };
+
+      /* ==================== 合成器声浪 + 序列式升挡回火声效 ==================== */
+      const Synth = (function () {
+        let ctx = null;
+        let loopNodes = null;
+        let noiseBuf = null;
+
+        function init() {
+          if (!S.sfx) return null;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          if (!noiseBuf && ctx) {
+            const len = ctx.sampleRate * 2;
+            noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const ch = noiseBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+          }
+          return ctx;
+        }
+
+        function vib(ms) {
+          if (navigator.vibrate) {
+            try { navigator.vibrate(ms); } catch (_) {}
+          }
+        }
+
+        function armCharge(dur) {
+          vib(20);
+          const c = init();
+          if (!c) return;
+          const t = c.currentTime;
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(260, t);
+          o.frequency.exponentialRampToValueAtTime(920, t + Math.max(0.08, dur));
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.055, t + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(0.1, dur));
+          o.connect(g).connect(c.destination);
+          o.start(t);
+          o.stop(t + Math.max(0.12, dur + 0.02));
+        }
+
+        function igniteStart() {
+          igniteStop(false);
+          vib([40, 20, 65]);
+          const c = init();
+          if (!c) return;
+          const t = c.currentTime;
+
+          /* 点火冲击低频轰鸣 */
+          const kick = c.createOscillator();
+          const kg = c.createGain();
+          kick.type = 'sine';
+          kick.frequency.setValueAtTime(150, t);
+          kick.frequency.exponentialRampToValueAtTime(34, t + 0.28);
+          kg.gain.setValueAtTime(0.25, t);
+          kg.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+          kick.connect(kg).connect(c.destination);
+          kick.start(t);
+          kick.stop(t + 0.32);
+
+          /* V10/涡轮复合声浪振荡器 */
+          const o1 = c.createOscillator();
+          const o2 = c.createOscillator();
+          const lp = c.createBiquadFilter();
+          const eg = c.createGain();
+          o1.type = 'sawtooth';
+          o2.type = 'triangle';
+          o1.frequency.setValueAtTime(75, t);
+          o2.frequency.setValueAtTime(112.5, t);
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(480, t);
+          eg.gain.setValueAtTime(0.001, t);
+          eg.gain.linearRampToValueAtTime(0.075, t + 0.12);
+          o1.connect(lp);
+          o2.connect(lp);
+          lp.connect(eg).connect(c.destination);
+
+          /* 高压喷嘴嘶鸣气流 */
+          const ns = c.createBufferSource();
+          ns.buffer = noiseBuf;
+          ns.loop = true;
+          const bp = c.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(2100, t);
+          bp.Q.setValueAtTime(1.5, t);
+          const ng = c.createGain();
+          ng.gain.setValueAtTime(0.001, t);
+          ng.gain.linearRampToValueAtTime(0.05, t + 0.08);
+          ns.connect(bp).connect(ng).connect(c.destination);
+
+          o1.start(t);
+          o2.start(t);
+          ns.start(t);
+          loopNodes = { o1, o2, lp, eg, ns, ng };
+        }
+
+        function updateEngine(rpm) {
+          if (!loopNodes || !ctx) return;
+          const norm = Math.max(0.4, Math.min(2.2, rpm / 4200));
+          const t = ctx.currentTime;
+          loopNodes.o1.frequency.setTargetAtTime(64 * norm, t, 0.04);
+          loopNodes.o2.frequency.setTargetAtTime(96 * norm, t, 0.04);
+          loopNodes.lp.frequency.setTargetAtTime(320 + 420 * norm, t, 0.05);
+        }
+
+        /* 序列式变速箱升挡断火放炮声 (Exhaust Upshift Pop) */
+        function shiftPop() {
+          vib(18);
+          const c = init();
+          if (!c || !noiseBuf) return;
+          const t = c.currentTime;
+          const pop = c.createOscillator();
+          const pg = c.createGain();
+          pop.type = 'triangle';
+          pop.frequency.setValueAtTime(135, t);
+          pop.frequency.exponentialRampToValueAtTime(42, t + 0.09);
+          pg.gain.setValueAtTime(0.18, t);
+          pg.gain.exponentialRampToValueAtTime(0.001, t + 0.10);
+          pop.connect(pg).connect(c.destination);
+          pop.start(t);
+          pop.stop(t + 0.11);
+        }
+
+        function igniteStop(blowoff = true) {
+          if (loopNodes && ctx) {
+            const t = ctx.currentTime;
+            try {
+              loopNodes.eg.gain.setTargetAtTime(0.0001, t, 0.045);
+              loopNodes.ng.gain.setTargetAtTime(0.0001, t, 0.045);
+              const old = loopNodes;
+              setTimeout(() => {
+                try { old.o1.stop(); old.o2.stop(); old.ns.stop(); } catch (_) {}
+              }, 160);
+            } catch (_) {}
+          }
+          loopNodes = null;
+
+          if (blowoff && S.sfx) {
+            const c = init();
+            if (!c || !noiseBuf) return;
+            const t = c.currentTime;
+            const s = c.createBufferSource();
+            s.buffer = noiseBuf;
+            const f = c.createBiquadFilter();
+            f.type = 'bandpass';
+            f.frequency.setValueAtTime(3000, t);
+            f.frequency.exponentialRampToValueAtTime(880, t + 0.32);
+            f.Q.setValueAtTime(2.4, t);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.095, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+            s.connect(f).connect(g).connect(c.destination);
+            s.start(t);
+            s.stop(t + 0.36);
+          }
+        }
+
+        function purgeHiss() {
+          vib([18, 25, 18]);
+          const c = init();
+          if (!c || !noiseBuf) return;
+          const t = c.currentTime;
+          const s = c.createBufferSource();
+          s.buffer = noiseBuf;
+          const f = c.createBiquadFilter();
+          f.type = 'highpass';
+          f.frequency.setValueAtTime(2300, t);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.14, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          s.connect(f).connect(g).connect(c.destination);
+          s.start(t);
+          s.stop(t + 0.40);
+        }
+
+        function beep(warn) {
+          const c = init();
+          if (!c) return;
+          const t = c.currentTime;
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = warn ? 'square' : 'sine';
+          o.frequency.setValueAtTime(warn ? 400 : 700, t);
+          o.frequency.setValueAtTime(warn ? 270 : 1040, t + 0.08);
+          g.gain.setValueAtTime(0.042, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.21);
+          o.connect(g).connect(c.destination);
+          o.start(t);
+          o.stop(t + 0.23);
+        }
+
+        return { armCharge, igniteStart, updateEngine, shiftPop, igniteStop, purgeHiss, beep };
+      })();
+
+      /* ==================== DOM 引用 ==================== */
+      const el = {
+        cockpit: document.getElementById('cockpit'),
+        fx: document.getElementById('fx'),
+        scope: document.getElementById('scope'),
+        flash: document.getElementById('flash'),
+        backdrop: document.getElementById('backdrop'),
+        revBar: document.getElementById('revBar'),
+        revDots: [],
+        clock: document.getElementById('clock'),
+        sysPill: document.getElementById('sysPill'),
+        sfxBtn: document.getElementById('sfxBtn'),
+        fsBtn: document.getElementById('fsBtn'),
+        gearBtn: document.getElementById('gearBtn'),
+
+        drawer: document.getElementById('drawer'),
+        closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+        themeBtns: Array.from(document.querySelectorAll('[data-theme-opt]')),
+        modeBtns: Array.from(document.querySelectorAll('[data-mode]')),
+        bmodeBtns: Array.from(document.querySelectorAll('[data-bmode]')),
+        presetBtns: Array.from(document.querySelectorAll('[data-preset]')),
+        tmodeBtns: Array.from(document.querySelectorAll('[data-tmode]')),
+        protectBtn: document.getElementById('protectBtn'),
+        valBox: document.getElementById('valBox'),
+        resetBtn: document.getElementById('resetBtn'),
+
+        stageTag: document.getElementById('stageTag'),
+        tankUnit: [document.getElementById('tankUnit-0'), document.getElementById('tankUnit-1')],
+        tBadge: [document.getElementById('tBadge-0'), document.getElementById('tBadge-1')],
+        cyl: [document.getElementById('cyl-0'), document.getElementById('cyl-1')],
+        liq: [document.getElementById('liq-0'), document.getElementById('liq-1')],
+        tPct: [document.getElementById('tPct-0'), document.getElementById('tPct-1')],
+        tBar: [document.getElementById('tBar-0'), document.getElementById('tBar-1')],
+        pipeA: document.getElementById('pipeA'),
+        pipeB: document.getElementById('pipeB'),
+        burnEst: document.getElementById('burnEst'),
+        totalRes: document.getElementById('totalRes'),
+        resFill: document.getElementById('resFill'),
+
+        srcChip: document.getElementById('srcChip'),
+        sprintTxt: document.getElementById('sprintTxt'),
+        dialTicks: document.getElementById('dialTicks'),
+        arcSpdBg: document.getElementById('arcSpdBg'),
+        arcSpdFg: document.getElementById('arcSpdFg'),
+        arcRpmBg: document.getElementById('arcRpmBg'),
+        arcRpmFg: document.getElementById('arcRpmFg'),
+        targetMarker: document.getElementById('targetMarker'),
+        gearTxt: document.getElementById('gearTxt'),
+        modeSubTxt: document.getElementById('modeSubTxt'),
+        spdHero: document.getElementById('spdHero'),
+        rpmTxt: document.getElementById('rpmTxt'),
+        kpiG: document.getElementById('kpiG'),
+        kpiTarget: document.getElementById('kpiTarget'),
+        kpiVmax: document.getElementById('kpiVmax'),
+        vMaxBox: document.getElementById('vMaxBox'),
+
+        afrState: document.getElementById('afrState'),
+        valThrust: document.getElementById('valThrust'),
+        valManifold: document.getElementById('valManifold'),
+        valTemp: document.getElementById('valTemp'),
+        valFlow: document.getElementById('valFlow'),
+        numThrust: document.getElementById('numThrust'),
+        numManifold: document.getElementById('numManifold'),
+        numTemp: document.getElementById('numTemp'),
+        numFlow: document.getElementById('numFlow'),
+        tempZone: document.getElementById('tempZone'),
+        barThrust: document.getElementById('barThrust'),
+        barManifold: document.getElementById('barManifold'),
+        barTemp: document.getElementById('barTemp'),
+        barFlow: document.getElementById('barFlow'),
+
+        boostBtn: document.getElementById('boostBtn'),
+        boostMainTxt: document.getElementById('boostMainTxt'),
+        boostSub: document.getElementById('boostSub'),
+        purgeBtn: document.getElementById('purgeBtn'),
+        heaterBtn: document.getElementById('heaterBtn'),
+        heatSub: document.getElementById('heatSub'),
+        refillBtn: document.getElementById('refillBtn'),
+        refillSub: document.getElementById('refillSub'),
+        ecuLog: document.getElementById('ecuLog'),
+
+        inputs: {
+          target: document.getElementById('inp-target'),
+          ramp: document.getElementById('inp-ramp'),
+          drainTime: document.getElementById('inp-drainTime'),
+          refillTime: document.getElementById('inp-refillTime'),
+          armingTime: document.getElementById('inp-armingTime'),
+          fall: document.getElementById('inp-fall'),
+          minStart: document.getElementById('inp-minStart')
+        }
+      };
+
+      /* ==================== 构建全息 SVG 圆形仪盘刻度与圆弧几何 ==================== */
+      const DIAL = { cx: 150, cy: 150, rOut: 132, rIn: 113, startDeg: 135, sweepDeg: 270 };
+
+      function polar(cx, cy, r, deg) {
+        const rad = (deg * Math.PI) / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function describeArc(cx, cy, r, startDeg, endDeg) {
+        const span = Math.max(0.01, Math.min(359.9, endDeg - startDeg));
+        const s = polar(cx, cy, r, startDeg);
+        const e = polar(cx, cy, r, startDeg + span);
+        const large = span > 180 ? 1 : 0;
+        return `M ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(2)} ${e.y.toFixed(2)}`;
+      }
+
+      function initDialGeometry() {
+        /* 顶置 26 颗汇聚换挡灯 */
+        const revFrag = document.createDocumentFragment();
+        for (let i = 0; i < REV_DOTS; i++) {
+          const s = document.createElement('span');
+          s.className = 'rev-dot';
+          revFrag.appendChild(s);
+          el.revDots.push(s);
+        }
+        el.revBar.appendChild(revFrag);
+
+        /* 底轨弧线 */
+        el.arcSpdBg.setAttribute('d', describeArc(DIAL.cx, DIAL.cy, DIAL.rOut, DIAL.startDeg, DIAL.startDeg + DIAL.sweepDeg));
+        el.arcRpmBg.setAttribute('d', describeArc(DIAL.cx, DIAL.cy, DIAL.rIn, DIAL.startDeg, DIAL.startDeg + DIAL.sweepDeg));
+
+        /* 0~480 km/h 激光刻度与数字 */
+        const ns = 'http://www.w3.org/2000/svg';
+        const g = el.dialTicks;
+        const steps = 24; // 每 20 km/h 一格
+        for (let i = 0; i <= steps; i++) {
+          const deg = DIAL.startDeg + (i / steps) * DIAL.sweepDeg;
+          const isMajor = i % 4 === 0;
+          const p1 = polar(DIAL.cx, DIAL.cy, DIAL.rOut + 8, deg);
+          const p2 = polar(DIAL.cx, DIAL.cy, DIAL.rOut + (isMajor ? 16 : 12), deg);
+
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', p1.x.toFixed(1));
+          line.setAttribute('y1', p1.y.toFixed(1));
+          line.setAttribute('x2', p2.x.toFixed(1));
+          line.setAttribute('y2', p2.y.toFixed(1));
+          line.setAttribute('class', isMajor ? 'dial-tick major' : 'dial-tick');
+          g.appendChild(line);
+
+          if (isMajor) {
+            const pt = polar(DIAL.cx, DIAL.cy, DIAL.rOut - 16, deg);
+            const txt = document.createElementNS(ns, 'text');
+            txt.setAttribute('x', pt.x.toFixed(1));
+            txt.setAttribute('y', pt.y.toFixed(1));
+            txt.setAttribute('class', 'dial-num');
+            txt.textContent = String(i * 20);
+            g.appendChild(txt);
+          }
+        }
+      }
+
+      /* ==================== 日志、时间与参数工具 ==================== */
+      function setTxt(node, str) {
+        if (node.textContent !== str) node.textContent = str;
+      }
+
+      function fmtClock(d) {
+        return [d.getHours(), d.getMinutes(), d.getSeconds()]
+          .map(n => String(n).padStart(2, '0'))
+          .join(':');
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function logEcu(msg, type = '') {
+        S.logs.push({ ts: fmtClock(new Date()), msg, type });
+        if (S.logs.length > MAX_LOGS) S.logs.shift();
+        el.ecuLog.innerHTML = S.logs
+          .map(l => `<div class="ecu-line ${l.type}"><span class="ts">[${l.ts}]</span>${esc(l.msg)}</div>`)
+          .join('');
+      }
+
+      function clampVal(key, raw) {
+        const c = LIMITS[key];
+        if (!c) return raw;
+        let v = Number(raw);
+        if (!Number.isFinite(v)) v = DEFAULTS[key];
+        v = Math.min(c.max, Math.max(c.min, v));
+        const f = Math.pow(10, c.dec);
+        return Math.round(v * f) / f;
+      }
+
+      function fireFlash(cls = 'on') {
+        el.flash.className = 'flash';
+        void el.flash.offsetWidth;
+        el.flash.classList.add(cls);
+      }
+
+      /* ==================== 持久化存储 & 校验 ==================== */
+      function saveCfg() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            mode: S.mode,
+            boostMode: S.boostMode,
+            triggerMode: S.triggerMode,
+            target: S.target,
+            ramp: S.ramp,
+            drainTime: S.drainTime,
+            refillTime: S.refillTime,
+            armingTime: S.armingTime,
+            fall: S.fall,
+            minStart: S.minStart,
+            protect: S.protect,
+            theme: S.theme,
+            sfx: S.sfx
+          }));
+        } catch (_) {}
+      }
+
+      function loadCfg() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (!d || typeof d !== 'object') return;
+          Object.keys(LIMITS).forEach(k => {
+            if (d[k] !== undefined) S[k] = clampVal(k, d[k]);
+          });
+          if (typeof d.protect === 'boolean') S.protect = d.protect;
+          if (typeof d.sfx === 'boolean') S.sfx = d.sfx;
+          if (d.mode === 'sim' || d.mode === 'real') S.mode = d.mode;
+          if (d.boostMode === 'single' || d.boostMode === 'double') S.boostMode = d.boostMode;
+          if (d.triggerMode === 'latch' || d.triggerMode === 'hold') S.triggerMode = d.triggerMode;
+          if (['cyber', 'corsa', 'phantom'].includes(d.theme)) S.theme = d.theme;
+        } catch (_) {}
+      }
+
+      function validateParams() {
+        const warns = [];
+        if (S.armingTime > S.ramp * 0.6) {
+          warns.push(`⚠ 电磁阀延时 (${S.armingTime}s) 超过爬升时间 60%，加速有效区过短`);
+        }
+        if (S.ramp > S.target * 0.06) {
+          warns.push(`⚠ 爬升时间 (${S.ramp}s) 偏慢，建议收紧斜率提升推背响应`);
+        }
+        if (S.target > 350 && S.minStart < 80) {
+          warns.push(`⚠ 目标极速 >350 km/h 且门限 <80 km/h，低速全喷易导致驱动轮打滑`);
+        }
+        if (S.drainTime < S.ramp * 0.75) {
+          warns.push(`⚠ 单瓶续航 (${S.drainTime}s) 短于爬升周期，达速前可能断气`);
+        }
+        if (S.minStart >= S.target) {
+          warns.push(`⚠ 最低启动车速 (${S.minStart}) 不可高于或等于目标车速 (${S.target})`);
+        }
+
+        if (warns.length) {
+          el.valBox.classList.add('warn');
+          el.valBox.innerHTML = warns.map(esc).join('<br/>');
+        } else {
+          el.valBox.classList.remove('warn');
+          el.valBox.textContent = '✓ ECU MAP 校验通过，喷嘴脉宽与变速箱齿比匹配正常。';
+        }
+      }
+
+      function matchPreset() {
+        for (const [k, p] of Object.entries(PRESETS)) {
+          if (
+            S.target === p.target &&
+            S.ramp === p.ramp &&
+            S.drainTime === p.drainTime &&
+            S.boostMode === p.boostMode &&
+            S.refillTime === p.refillTime &&
+            S.armingTime === p.armingTime &&
+            S.fall === p.fall &&
+            S.minStart === p.minStart
+          ) return k;
+        }
+        return null;
+      }
+
+      /* ==================== iOS / CarPlay 双屏实时同步桥接 ==================== */
+      let syncingPeer = false;
+
+      function emitPeer(cmd) {
+        if (syncingPeer) return;
+        try {
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nitroSync) {
+            window.webkit.messageHandlers.nitroSync.postMessage(`window.__carplayAction && window.__carplayAction('${cmd}', true);`);
+          }
+        } catch (_) {}
+      }
+
+      window.__setCarPlayMode = function () {
+        document.documentElement.classList.add('carplay-screen');
+        setTimeout(resizeAll, 50);
+      };
+
+      window.__carplayAction = function (cmd, fromPeer) {
+        syncingPeer = Boolean(fromPeer);
+        try {
+          if (cmd === 'boost') {
+            if (S.boosting || S.arming) stopBoost('车机导航栏切断氮气推进', '');
+            else startBoost();
+          } else if (cmd === 'boost_on') {
+            if (!S.boosting && !S.arming) startBoost();
+          } else if (cmd === 'boost_off') {
+            if (S.boosting || S.arming) stopBoost('双屏同步切断氮气推进', '');
+          } else if (cmd === 'purge') {
+            purgePipes();
+          } else if (cmd === 'heater') {
+            toggleHeater();
+          } else if (cmd === 'refill') {
+            refillTanks();
+          } else if (cmd === 'preset' || cmd === 'preset_street' || cmd === 'preset_track' || cmd === 'preset_drag') {
+            if (cmd === 'preset') {
+              const seq = ['street', 'track', 'drag'];
+              const cur = matchPreset();
+              applyPreset(seq[(seq.indexOf(cur) + 1) % seq.length]);
+            } else {
+              applyPreset(cmd.replace('preset_', ''));
+            }
+          }
+        } finally {
+          syncingPeer = false;
+        }
+      };
+
+      if (location.search.includes('carplay=1')) {
+        document.documentElement.classList.add('carplay-screen');
+      }
+
+      function applyPreset(key) {
+        if (S.boosting || S.arming) {
+          logEcu('推进期间锁定 ECU 预设切换', 'warn');
+          return;
+        }
+        const p = PRESETS[key];
+        if (!p) return;
+        S.target = p.target;
+        S.ramp = p.ramp;
+        S.drainTime = p.drainTime;
+        S.boostMode = p.boostMode;
+        S.refillTime = p.refillTime;
+        S.armingTime = p.armingTime;
+        S.fall = p.fall;
+        S.minStart = p.minStart;
+        syncControlsUI();
+        validateParams();
+        saveCfg();
+        Synth.beep(false);
+        logEcu(`已切换至 [${p.name}] MAP · 目标 ${p.target} km/h (${p.boostMode.toUpperCase()})`, 'ok');
+        emitPeer(`preset_${key}`);
+      }
+
+      /* ==================== GPS / SIM 信号源 ==================== */
+      function clearGps() {
+        if (S.gpsWatchId !== null && 'geolocation' in navigator) {
+          try { navigator.geolocation.clearWatch(S.gpsWatchId); } catch (_) {}
+        }
+        S.gpsWatchId = null;
+        S.gpsFixed = false;
+      }
+
+      function setSpeedSource(nextMode, silent = false) {
+        if (nextMode === 'sim') {
+          clearGps();
+          S.mode = 'sim';
+          syncControlsUI();
+          saveCfg();
+          if (!silent) logEcu('车速基准已切回 SIM 模拟巡航 (120 km/h)', 'ok');
+          return;
+        }
+
+        const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!('geolocation' in navigator) || (!window.isSecureContext && !local && location.protocol !== 'https:')) {
+          clearGps();
+          S.mode = 'sim';
+          syncControlsUI();
+          saveCfg();
+          logEcu('当前非 HTTPS 或无定位硬件，已优雅降级至 SIM 模拟车速', 'warn');
+          return;
+        }
+
+        clearGps();
+        S.mode = 'real';
+        S.gpsSpeed = 0;
+        S.gpsFixed = false;
+        syncControlsUI();
+        saveCfg();
+        if (!silent) logEcu('正在检索 GPS 卫星测速信号...', '');
+
+        try {
+          S.gpsWatchId = navigator.geolocation.watchPosition(
+            pos => {
+              const spd = pos && pos.coords ? pos.coords.speed : null;
+              S.gpsSpeed = (typeof spd === 'number' && Number.isFinite(spd) && spd >= 0) ? spd * 3.6 : 0;
+              if (!S.gpsFixed) {
+                S.gpsFixed = true;
+                logEcu('GPS 高精度测速信号已锁定', 'ok');
+              }
+            },
+            () => {
+              clearGps();
+              S.mode = 'sim';
+              syncControlsUI();
+              saveCfg();
+              logEcu('GPS 权限受拒或信号超时，已自动切回 SIM 模拟车速', 'warn');
+            },
+            { enableHighAccuracy: true, maximumAge: 1000, timeout: 7000 }
+          );
+        } catch (_) {
+          S.mode = 'sim';
+          syncControlsUI();
+        }
+      }
+
+      /* ==================== 核心推进状态机 ==================== */
+      function pickBottles() {
+        const avail = [0, 1].filter(i => S.tankEnabled[i] && S.nitro[i] > 0.1);
+        if (avail.length === 0) return [];
+        if (S.boostMode === 'single') {
+          avail.sort((a, b) => S.nitro[b] - S.nitro[a]);
+          return [avail[0]];
+        }
+        return avail;
+      }
+
+      function launchBoosting() {
+        S.arming = false;
+        S.armingT = 0;
+        S.boosting = true;
+        S.boostT = 0;
+        S.boostStart = S.shown;
+        S.sprintReached = null;
+
+        fireFlash('on');
+        spawnShockRing();
+        Synth.igniteStart();
+
+        const names = S.actives.map(i => i === 0 ? 'A' : 'B').join('+');
+        logEcu(`N₂O 主喷嘴全功率开启 [TANK-${names}] · 冲刺目标 ${S.target} km/h`, 'hot');
+      }
+
+      function startBoost() {
+        if (S.boosting || S.arming) return;
+
+        if (S.cooling) {
+          Synth.beep(true);
+          logEcu(`低温冰堵保护中 (${S.temp.toFixed(1)}°C)，可开启 [🔥暖瓶] 加速解冻`, 'warn');
+          return;
+        }
+        if (S.refilling) {
+          Synth.beep(true);
+          logEcu('氮气加注作业中，禁止点火喷射', 'warn');
+          return;
+        }
+        if (S.shown < S.minStart) {
+          Synth.beep(true);
+          logEcu(`当前车速 ${Math.round(S.shown)} km/h 未达最低启动门限 (${S.minStart} km/h)`, 'warn');
+          return;
+        }
+
+        const chosen = pickBottles();
+        if (chosen.length === 0) {
+          Synth.beep(true);
+          const anyLeft = S.nitro[0] > 0.1 || S.nitro[1] > 0.1;
+          logEcu(anyLeft ? '可用气瓶已被手动关阀隔离，请点击气瓶开启阀门' : '双瓶氮气已耗尽，请按 R 补充氮气', 'warn');
+          return;
+        }
+
+        S.actives = chosen;
+        syncControlsUI();
+
+        if (S.armingTime > 0) {
+          S.arming = true;
+          S.armingT = 0;
+          Synth.armCharge(S.armingTime);
+          logEcu(`电磁阀建压预热 (${S.armingTime.toFixed(2)}s)...`, 'warn');
+        } else {
+          launchBoosting();
+        }
+        emitPeer('boost_on');
+      }
+
+      function stopBoost(reason = '推进已手动切断', type = '') {
+        if (!S.boosting && !S.arming) return;
+        const wasBoost = S.boosting;
+        S.arming = false;
+        S.armingT = 0;
+        S.boosting = false;
+        S.boostT = 0;
+        S.actives = [];
+        syncControlsUI();
+
+        Synth.igniteStop(wasBoost);
+        if (type === 'warn') Synth.beep(true);
+        if (reason) logEcu(reason, type);
+        emitPeer('boost_off');
+      }
+
+      function refillTanks() {
+        if (S.boosting || S.arming) {
+          Synth.beep(true);
+          logEcu('推进期间禁止加注高压氮气！', 'warn');
+          return;
+        }
+        if (S.refilling) return;
+        if (S.cooling) {
+          Synth.beep(true);
+          logEcu('管路冷冻锁定中，请先等待或开启暖瓶解冻 (> -8°C)', 'warn');
+          return;
+        }
+        if (S.nitro[0] >= 99.9 && S.nitro[1] >= 99.9) {
+          logEcu('双瓶均为 100% 满载状态，无需补给', '');
+          return;
+        }
+
+        Synth.beep(false);
+        if (S.refillTime <= 0) {
+          S.nitro = [100, 100];
+          S.temp = Math.max(S.temp, AMBIENT + 2);
+          logEcu('双瓶液态 N₂O 已瞬时补满 [100% / 100%]', 'ok');
+          return;
+        }
+
+        S.refilling = true;
+        S.refillT = 0;
+        S.refillFrom = [S.nitro[0], S.nitro[1]];
+        syncControlsUI();
+        logEcu(`正在加注液态氮气 · 耗时 ${S.refillTime.toFixed(1)}s`, 'ok');
+        emitPeer('refill');
+      }
+
+      function purgePipes() {
+        if (S.boosting || S.arming || S.refilling || S.cooling) {
+          logEcu('当前工况下不可执行管路排空吹扫', 'warn');
+          return;
+        }
+        const chosen = pickBottles();
+        if (chosen.length === 0) {
+          Synth.beep(true);
+          logEcu('无可用供气瓶，无法执行吹扫', 'warn');
+          return;
+        }
+        chosen.forEach(i => {
+          S.nitro[i] = Math.max(0, S.nitro[i] - 1.2);
+        });
+        S.temp = Math.max(-17, S.temp - 1.2);
+        S.boostP = Math.min(2.5, S.boostP + 0.6);
+
+        spawnPurgeJets();
+        Synth.purgeHiss();
+        logEcu('管路气阻排空吹扫完成 · 双侧冰雾释放，纯液态 N₂O 已抵喷嘴', 'ok');
+        emitPeer('purge');
+      }
+
+      function toggleHeater() {
+        S.heating = !S.heating;
+        Synth.beep(false);
+        logEcu(
+          S.heating ? '氮气电热暖瓶毯已开启 · 正在恒温增压至最佳工作区 (30°C)' : '氮气暖瓶毯已关闭',
+          S.heating ? 'ok' : ''
+        );
+        emitPeer('heater');
+      }
+
+      /* ==================== 物理、6速序列变速箱与遥测循环 ==================== */
+      function computeGearAndRpm(spd) {
+        let g = 1;
+        for (let i = 1; i <= 6; i++) {
+          if (spd <= GEAR_TOPS[i] || i === 6) {
+            g = i;
+            break;
+          }
+        }
+        const low = GEAR_TOPS[g - 1] * 0.72;
+        const high = GEAR_TOPS[g];
+        const norm = Math.max(0, Math.min(1, (spd - low) / Math.max(10, high - low)));
+        const baseRpm = 2400 + norm * 6350;
+        return { gear: g, rpm: Math.min(8950, Math.max(1150, baseRpm)) };
+      }
+
+      function stepPhysics(dt, nowMs) {
+        /* 1. 预热建压 */
+        if (S.arming) {
+          S.armingT += dt;
+          if (S.armingT >= S.armingTime) {
+            launchBoosting();
+          }
+        }
+
+        /* 2. 补液线性插值 */
+        if (S.refilling) {
+          S.refillT += dt;
+          const p = Math.min(1, S.refillT / Math.max(0.05, S.refillTime));
+          S.nitro[0] = S.refillFrom[0] + (100 - S.refillFrom[0]) * p;
+          S.nitro[1] = S.refillFrom[1] + (100 - S.refillFrom[1]) * p;
+          S.temp += ((AMBIENT + 3) - S.temp) * Math.min(1, dt * 1.4);
+
+          if (p >= 1) {
+            S.nitro = [100, 100];
+            S.refilling = false;
+            syncControlsUI();
+            Synth.beep(false);
+            logEcu('双瓶高压氮气补给完毕 [100% / 100%]', 'ok');
+          }
+        }
+
+        /* 3. 暖瓶电热毯温控 */
+        if (S.heating) {
+          S.temp += 8.8 * dt;
+          if (S.temp >= HEATER_MAX_TEMP) {
+            S.temp = HEATER_MAX_TEMP;
+          }
+        }
+
+        /* 4. 车速与氮气消耗曲线 */
+        const simCruise = CRUISE_SPEED + Math.sin(nowMs * 0.0012) * 2.4 + Math.sin(nowMs * 0.0031) * 1.0;
+        const baseSpd = S.mode === 'real' ? S.gpsSpeed : simCruise;
+        const prevSpd = S.shown;
+
+        /* 暖瓶温压增益：最佳瓶温 (~28-31°C) 提供额外极速与推力微增益 */
+        const tempPressureMul = Math.max(0.72, Math.min(1.06, (S.temp + 38) / (AMBIENT + 38)));
+
+        if (S.boosting) {
+          S.boostT += dt;
+          const rate = 100 / Math.max(0.2, S.drainTime);
+          let emptyTank = -1;
+
+          for (let i = 0; i < S.actives.length; i++) {
+            const idx = S.actives[i];
+            S.nitro[idx] = Math.max(0, S.nitro[idx] - rate * dt);
+            if (S.nitro[idx] <= 0.001 && emptyTank === -1) {
+              S.nitro[idx] = 0;
+              emptyTank = idx;
+            }
+          }
+
+          const p = Math.min(1, S.boostT / Math.max(0.1, S.ramp));
+          const ease = p * p * (3 - 2 * p);
+          const effTarget = Math.max(S.boostStart, S.target);
+
+          if (p < 1) {
+            S.shown = S.boostStart + (effTarget - S.boostStart) * ease;
+            S.jitterVal = 0;
+          } else {
+            if (S.sprintReached === null) {
+              S.sprintReached = S.boostT;
+              logEcu(`已达目标极速 ${S.target} km/h！冲刺耗时 ${S.sprintReached.toFixed(2)}s`, 'ok');
+            }
+            S.jitterT -= dt;
+            if (S.jitterT <= 0) {
+              S.jitterT = 0.06;
+              S.jitterGoal = (Math.random() * 2 - 1) * 5;
+            }
+            S.jitterVal += (S.jitterGoal - S.jitterVal) * Math.min(1, dt * 24);
+            S.shown = effTarget + S.jitterVal;
+          }
+
+          /* 气化吸热降温 */
+          const coolDrop = (5.5 + (S.actives.length > 1 ? 1.5 : 0)) * (S.heating ? 0.48 : 1.0);
+          S.temp -= coolDrop * dt;
+          S.flowGs = (S.actives.length * 68 * tempPressureMul) + (Math.random() - 0.5) * 4;
+
+          if (emptyTank !== -1) {
+            stopBoost(`TANK-${emptyTank === 0 ? 'A' : 'B'} 储气耗尽！ECU 自动断阀保护`, 'warn');
+          } else if (S.protect && S.temp < -18) {
+            S.cooling = true;
+            stopBoost(`瓶温过低 (${S.temp.toFixed(1)}°C < -18°C)！冰堵保护触发停喷`, 'warn');
+          }
+        } else {
+          const decayK = 3 / Math.max(0.2, S.fall);
+          S.shown += (baseSpd - S.shown) * (1 - Math.exp(-decayK * dt));
+          S.flowGs += (0 - S.flowGs) * Math.min(1, dt * 12);
+
+          if (!S.refilling && !S.heating) {
+            if (S.cooling) S.temp += 4.5 * dt;
+            else S.temp += (AMBIENT - S.temp) * Math.min(1, dt * 0.5);
+          }
+
+          if (S.cooling && S.temp > -8) {
+            S.cooling = false;
+            Synth.beep(false);
+            logEcu(`管路温度已回升至 ${S.temp.toFixed(1)}°C (>-8°C)，低温锁定解除`, 'ok');
+          }
+        }
+
+        S.shown = Math.max(0, S.shown);
+        if (S.shown > S.vMax) S.vMax = S.shown;
+
+        /* 6速序列变速箱与自动升挡回火特效 */
+        const gr = computeGearAndRpm(S.shown);
+        S.gear = gr.gear;
+        S.rpm += (gr.rpm - S.rpm) * Math.min(1, dt * 16);
+
+        if (S.boosting && S.gear > S.prevGear) {
+          fireFlash('shift');
+          Synth.shiftPop();
+        }
+        S.prevGear = S.gear;
+        if (S.boosting) Synth.updateEngine(S.rpm);
+
+        /* 纵向过载 G 值 */
+        const rawG = ((S.shown - prevSpd) / 3.6) / Math.max(0.008, dt) / 9.81;
+        S.gForce += (Math.max(-1.8, Math.min(2.9, rawG)) - S.gForce) * Math.min(1, dt * 7);
+
+        /* 推力与歧管压力遥测 */
+        const stageMul = (S.actives.length > 1 ? 1.44 : 1.0) * tempPressureMul;
+        const pulse = Math.sin(nowMs * 0.02) * 0.05;
+        if (S.boosting) {
+          const bRatio = Math.min(1, 0.38 + 0.62 * (S.boostT / Math.max(0.1, S.ramp)));
+          S.thrust += ((11.4 * bRatio * stageMul + (Math.random() - 0.5) * 0.4) - S.thrust) * Math.min(1, dt * 10);
+          S.boostP += ((1.38 + 1.92 * bRatio * stageMul + pulse) - S.boostP) * Math.min(1, dt * 10);
+        } else if (S.arming) {
+          S.thrust += (2.9 - S.thrust) * Math.min(1, dt * 8);
+          S.boostP += (1.58 - S.boostP) * Math.min(1, dt * 8);
+        } else {
+          const sf = Math.min(1.6, S.shown / 120);
+          S.thrust += ((2.05 * sf + Math.sin(nowMs * 0.004) * 0.05) - S.thrust) * Math.min(1, dt * 5);
+          S.boostP += ((1.02 + 0.12 * sf + Math.sin(nowMs * 0.005) * 0.02) - S.boostP) * Math.min(1, dt * 5);
+        }
+
+        /* 地面透视网格滚动位移 */
+        S.roadOffset = (S.roadOffset + (S.shown * 0.55) * dt) % 48;
+
+        /* 双通道示波器采样 */
+        S.traceT += dt;
+        if (S.traceT >= 0.06) {
+          S.traceT = 0;
+          S.trace.push({ v: S.shown, p: S.boostP });
+          if (S.trace.length > 96) S.trace.shift();
+        }
+      }
+
+      /* ==================== 渲染座舱 UI ==================== */
+      function renderCockpit() {
+        const candidates = (S.boosting || S.arming) ? S.actives : pickBottles();
+        const noGas = S.nitro[0] <= 0.1 && S.nitro[1] <= 0.1;
+
+        el.cockpit.classList.toggle('boosted', S.boosting);
+        el.cockpit.classList.toggle('cryo-lock', S.cooling);
+        el.cockpit.classList.toggle('heating', S.heating);
+
+        /* 顶部状态胶囊 */
+        el.sysPill.className = 'sys-pill';
+        if (S.boosting) {
+          el.sysPill.textContent = 'OVERDRIVE BOOST';
+          el.sysPill.classList.add('boosting');
+        } else if (S.arming) {
+          el.sysPill.textContent = 'VALVE ARMING';
+          el.sysPill.classList.add('arming');
+        } else if (S.refilling) {
+          el.sysPill.textContent = 'N₂O REFILLING';
+          el.sysPill.classList.add('refilling');
+        } else if (S.cooling) {
+          el.sysPill.textContent = 'CRYO-LOCK';
+          el.sysPill.classList.add('cryo');
+        } else if (noGas) {
+          el.sysPill.textContent = 'NITRO DEPLETED';
+          el.sysPill.classList.add('out');
+        } else {
+          el.sysPill.textContent = 'ARMED · STANDBY';
+        }
+
+        /* F1 双侧向中心汇聚式换挡灯带 (左右对称点亮) */
+        const half = REV_DOTS / 2;
+        const rpmNorm = S.arming
+          ? Math.min(1, S.armingT / Math.max(0.05, S.armingTime))
+          : Math.max(0.08, Math.min(1, (S.rpm - 2000) / 6800));
+        const pairsLit = Math.round(rpmNorm * half);
+        el.revBar.classList.toggle('limiter', S.boosting && (S.rpm > 8450 || S.shown >= S.target - 5));
+
+        for (let i = 0; i < half; i++) {
+          const leftDot = el.revDots[i];
+          const rightDot = el.revDots[REV_DOTS - 1 - i];
+          let cls = 'rev-dot';
+          if (i < pairsLit) {
+            if (i < 5) cls = 'rev-dot c1';
+            else if (i < 9) cls = 'rev-dot c2';
+            else if (i < 11) cls = 'rev-dot c3';
+            else cls = 'rev-dot c4';
+          }
+          leftDot.className = cls;
+          rightDot.className = cls;
+        }
+
+        /* 中置全息双环圆弧与目标三角游标 */
+        const spdNorm = Math.max(0.005, Math.min(1, S.shown / MAX_DIAL_SPEED));
+        el.arcSpdFg.setAttribute('d', describeArc(DIAL.cx, DIAL.cy, DIAL.rOut, DIAL.startDeg, DIAL.startDeg + spdNorm * DIAL.sweepDeg));
+
+        const rNorm = Math.max(0.01, Math.min(1, S.rpm / 9000));
+        el.arcRpmFg.setAttribute('d', describeArc(DIAL.cx, DIAL.cy, DIAL.rIn, DIAL.startDeg, DIAL.startDeg + rNorm * DIAL.sweepDeg));
+        el.arcRpmFg.classList.toggle('red', S.rpm > 7800);
+
+        const tDeg = DIAL.startDeg + (Math.min(MAX_DIAL_SPEED, S.target) / MAX_DIAL_SPEED) * DIAL.sweepDeg;
+        const tPos = polar(DIAL.cx, DIAL.cy, DIAL.rOut + 2, tDeg);
+        el.targetMarker.setAttribute('transform', `translate(${tPos.x.toFixed(1)}, ${tPos.y.toFixed(1)}) rotate(${(tDeg + 90).toFixed(1)})`);
+
+        /* 中心巨字车速与序列挡位 */
+        const spdStr = String(Math.round(S.shown));
+        if (el.spdHero.textContent !== spdStr) {
+          el.spdHero.textContent = spdStr;
+          el.spdHero.setAttribute('data-val', spdStr);
+        }
+        el.gearTxt.textContent = `GEAR ${S.gear}`;
+        el.rpmTxt.textContent = `${Math.round(S.rpm)} RPM`;
+
+        if (S.boosting) {
+          el.modeSubTxt.textContent = 'BOOST';
+          el.sprintTxt.textContent = S.sprintReached !== null
+            ? `达标 ${S.sprintReached.toFixed(2)}s`
+            : `${S.boostT.toFixed(2)}s`;
+        } else if (S.arming) {
+          el.modeSubTxt.textContent = 'ARMING';
+          el.sprintTxt.textContent = `建压 ${(Math.max(0, S.armingTime - S.armingT)).toFixed(2)}s`;
+        } else if (S.cooling) {
+          el.modeSubTxt.textContent = 'CRYO';
+        } else if (S.refilling) {
+          el.modeSubTxt.textContent = 'REFILL';
+        } else {
+          el.modeSubTxt.textContent = 'CRUISE';
+          if (S.sprintReached === null) el.sprintTxt.textContent = 'READY';
+        }
+
+        el.srcChip.classList.toggle('gps', S.mode === 'real');
+        el.srcChip.textContent = S.mode === 'real'
+          ? (S.gpsFixed ? 'GPS · 卫星锁定' : 'GPS · 搜星中...')
+          : 'SIM · 巡航信号';
+
+        const gPre = S.gForce >= -0.02 ? '+' : '';
+        el.kpiG.textContent = `${gPre}${S.gForce.toFixed(2)} G`;
+        el.kpiTarget.textContent = `${S.target} KM/H`;
+        el.kpiVmax.textContent = `${Math.round(S.vMax)} KM/H`;
+
+        /* 左翼双气瓶与动态汇流排 */
+        const pFactor = Math.max(0.55, (S.temp + 42) / (AMBIENT + 42));
+        for (let i = 0; i < 2; i++) {
+          const pct = Math.max(0, Math.min(100, S.nitro[i]));
+          const enabled = S.tankEnabled[i];
+          const empty = pct <= 0.1;
+          const active = (S.boosting || S.arming) && S.actives.includes(i);
+          const barVal = (pct / 100) * 64.0 * pFactor;
+
+          el.liq[i].style.height = `${pct.toFixed(1)}%`;
+          el.liq[i].classList.toggle('low', pct > 0.1 && pct < 25);
+          el.tPct[i].textContent = `${Math.round(pct)}%`;
+          el.tBar[i].textContent = `${barVal.toFixed(1)} bar`;
+
+          el.cyl[i].classList.toggle('frost', S.temp < -5);
+          el.tankUnit[i].classList.toggle('active', active);
+          el.tankUnit[i].classList.toggle('isolated', !enabled);
+          el.tankUnit[i].classList.toggle('empty', empty && !S.refilling);
+
+          el.tBadge[i].className = 't-badge';
+          if (!enabled) {
+            el.tBadge[i].textContent = 'VALVE OFF';
+            el.tBadge[i].classList.add('off');
+          } else if (S.refilling && pct < 100) {
+            el.tBadge[i].textContent = 'FILLING';
+            el.tBadge[i].classList.add('filling');
+          } else if (S.boosting && active) {
+            el.tBadge[i].textContent = 'FLOWING';
+            el.tBadge[i].classList.add('flowing');
+          } else if (S.arming && active) {
+            el.tBadge[i].textContent = 'ARMING';
+            el.tBadge[i].classList.add('arming');
+          } else if (empty) {
+            el.tBadge[i].textContent = 'EMPTY';
+            el.tBadge[i].classList.add('empty');
+          } else {
+            el.tBadge[i].textContent = 'READY';
+          }
+        }
+
+        el.pipeA.classList.toggle('on', (S.boosting || S.arming) && S.actives.includes(0));
+        el.pipeB.classList.toggle('on', (S.boosting || S.arming) && S.actives.includes(1));
+
+        const total = (S.nitro[0] + S.nitro[1]) * 0.5;
+        el.totalRes.textContent = `${Math.round(total)}%`;
+        el.resFill.style.width = `${total.toFixed(1)}%`;
+        el.resFill.classList.toggle('low', total < 22);
+
+        if (candidates.length === 0) {
+          el.burnEst.textContent = '无可喷射气瓶 (0.0s)';
+        } else {
+          const minPct = Math.min(...candidates.map(i => S.nitro[i]));
+          const sec = (minPct / 100) * S.drainTime;
+          const names = candidates.map(i => i === 0 ? 'A' : 'B').join('+');
+          el.burnEst.textContent = `TANK-${names} · 续航 ${sec.toFixed(1)}s`;
+        }
+
+        /* 右翼四维遥测 */
+        setTxt(el.afrState, S.boosting ? 'λ0.82 RICH' : (S.heating ? 'WARMING' : 'λ1.00 OK'));
+
+        setTxt(el.numThrust, S.thrust.toFixed(1));
+        el.valThrust.classList.toggle('hot', S.boosting);
+        el.barThrust.style.width = `${Math.min(100, (S.thrust / 17) * 100).toFixed(1)}%`;
+
+        setTxt(el.numManifold, S.boostP.toFixed(2));
+        el.valManifold.classList.toggle('hot', S.boosting);
+        el.barManifold.style.width = `${Math.min(100, (S.boostP / 4.3) * 100).toFixed(1)}%`;
+
+        setTxt(el.numTemp, S.temp.toFixed(1));
+        el.valTemp.classList.toggle('cryo', S.temp < -8 || S.cooling);
+        el.valTemp.classList.toggle('warm', S.heating && S.temp >= 25);
+        setTxt(el.tempZone, S.temp < -8 ? 'FROST' : (S.temp >= 26 ? 'PEAK' : 'OPT'));
+        el.barTemp.style.width = `${Math.max(6, Math.min(100, ((S.temp + 24) / 58) * 100)).toFixed(1)}%`;
+
+        setTxt(el.numFlow, String(Math.round(Math.max(0, S.flowGs))));
+        el.valFlow.classList.toggle('hot', S.boosting);
+        el.barFlow.style.width = `${Math.min(100, (S.flowGs / 145) * 100).toFixed(1)}%`;
+
+        /* 主点火扳机与副控键状态（零 innerHTML 重建，确保高频帧下触控点击 100% 可靠） */
+        if (S.boosting || S.arming) {
+          el.boostBtn.classList.add('engaged');
+          el.boostBtn.classList.remove('locked');
+          if (S.triggerMode === 'hold') {
+            setTxt(el.boostMainTxt, '🔥 氮气全开喷射中');
+            setTxt(el.boostSub, 'RELEASE TO CUT NITRO');
+          } else {
+            setTxt(el.boostMainTxt, '■ 切断氮气推进');
+            setTxt(el.boostSub, 'CLICK OR SPACE TO ABORT');
+          }
+        } else {
+          el.boostBtn.classList.remove('engaged');
+          const locked = S.refilling || S.cooling || candidates.length === 0;
+          el.boostBtn.classList.toggle('locked', locked);
+          if (S.cooling) {
+            setTxt(el.boostMainTxt, '❄ 低温冰堵保护中');
+            setTxt(el.boostSub, 'TURN ON HEATER [H] TO THAW');
+          } else if (S.refilling) {
+            setTxt(el.boostMainTxt, '⏳ 液态氮气补给中');
+            setTxt(el.boostSub, `REFILLING TANKS (${Math.round(total)}%)`);
+          } else {
+            setTxt(el.boostMainTxt, '⚡ 启动氮气推进');
+            setTxt(el.boostSub, S.triggerMode === 'hold' ? 'HOLD BUTTON OR SPACE TO SPRAY' : 'CLICK OR SPACE TO IGNITE');
+          }
+        }
+
+        const auxBusy = S.boosting || S.arming || S.refilling || S.cooling;
+        el.purgeBtn.classList.toggle('locked', auxBusy || candidates.length === 0);
+        el.refillBtn.classList.toggle('locked', auxBusy);
+        el.refillSub.textContent = S.refilling ? `${Math.round(total)}%...` : 'REFILL [R]';
+
+        el.heaterBtn.classList.toggle('on', S.heating);
+        el.heatSub.textContent = S.heating ? 'ON · 加热中' : 'HEATER [H]';
+      }
+
+      /* ==================== 双通道示波器渲染 (#scope) ==================== */
+      const sCtx = el.scope.getContext('2d');
+      const sBox = { w: 280, h: 52 };
+
+      function resizeScope() {
+        const cssW = el.scope.clientWidth || 280;
+        const cssH = el.scope.clientHeight || 38;
+        const effDpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(0.75, stageScale));
+        sBox.w = cssW;
+        sBox.h = cssH;
+        el.scope.width = Math.round(cssW * effDpr);
+        el.scope.height = Math.round(cssH * effDpr);
+        sCtx.setTransform(effDpr, 0, 0, effDpr, 0, 0);
+      }
+
+      function drawScope() {
+        const { w, h } = sBox;
+        sCtx.clearRect(0, 0, w, h);
+        const tr = S.trace;
+        if (tr.length < 2) return;
+
+        const maxV = Math.max(S.target + 30, S.vMax + 15, 240);
+        const dx = w / 95;
+        const off = 96 - tr.length;
+
+        /* 目标速度参考虚线 */
+        const ty = h - 4 - (S.target / maxV) * (h - 9);
+        sCtx.save();
+        sCtx.setLineDash([3, 3]);
+        sCtx.beginPath();
+        sCtx.moveTo(0, ty);
+        sCtx.lineTo(w, ty);
+        sCtx.strokeStyle = fx.hot;
+        sCtx.globalAlpha = 0.28;
+        sCtx.lineWidth = 1;
+        sCtx.stroke();
+        sCtx.restore();
+
+        /* 通道 2：歧管压力曲线 (Emerald) */
+        sCtx.beginPath();
+        for (let i = 0; i < tr.length; i++) {
+          const x = (i + off) * dx;
+          const y = h - 4 - (Math.min(4.5, tr[i].p) / 4.5) * (h - 10);
+          if (i === 0) sCtx.moveTo(x, y);
+          else sCtx.lineTo(x, y);
+        }
+        sCtx.strokeStyle = fx.sec;
+        sCtx.globalAlpha = 0.65;
+        sCtx.lineWidth = 1.3;
+        sCtx.stroke();
+
+        /* 通道 1：车速主曲线 + 渐变面积填充 */
+        const cMain = S.boosting ? fx.hot : fx.pri;
+        let lx = 0;
+        let ly = 0;
+        sCtx.globalAlpha = 1;
+        sCtx.beginPath();
+        for (let i = 0; i < tr.length; i++) {
+          const x = (i + off) * dx;
+          const y = h - 4 - (Math.min(maxV, tr[i].v) / maxV) * (h - 9);
+          if (i === 0) sCtx.moveTo(x, y);
+          else sCtx.lineTo(x, y);
+          lx = x;
+          ly = y;
+        }
+        sCtx.strokeStyle = cMain;
+        sCtx.lineWidth = 1.8;
+        sCtx.stroke();
+
+        sCtx.lineTo(lx, h);
+        sCtx.lineTo(off * dx, h);
+        sCtx.closePath();
+        sCtx.fillStyle = cMain;
+        sCtx.globalAlpha = 0.13;
+        sCtx.fill();
+
+        sCtx.globalAlpha = 1;
+        sCtx.beginPath();
+        sCtx.arc(lx, ly, 2.4, 0, Math.PI * 2);
+        sCtx.fillStyle = cMain;
+        sCtx.fill();
+      }
+
+      /* ==================== 全景 3D 地平线网格 + 跃迁粒子 + 双股吹扫云雾 ==================== */
+      const fCtx = el.fx.getContext('2d');
+      const fx = {
+        w: 0,
+        h: 0,
+        pri: '',
+        sec: '',
+        hot: '',
+        cryo: '',
+        warp: 1,
+        streaks: [],
+        jets: [],
+        rings: []
+      };
+
+      function syncPalette() {
+        const cs = getComputedStyle(document.documentElement);
+        fx.pri = cs.getPropertyValue('--pri').trim();
+        fx.sec = cs.getPropertyValue('--sec').trim();
+        fx.hot = cs.getPropertyValue('--hot').trim();
+        fx.cryo = cs.getPropertyValue('--cryo').trim();
+      }
+
+      /* ==================== 固定横屏全比例无损自适应缩放引擎 ==================== */
+      const STAGE_H = 480;
+      const STAGE_MIN_W = 980;
+      const STAGE_MAX_W = 1400;
+      let stageScale = 1;
+
+      function fitStage() {
+        const anchor = document.getElementById('stageAnchor');
+        const probe = document.getElementById('safeProbe');
+        if (!anchor || !probe) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const pr = probe.getBoundingClientRect();
+        const safeL = Math.max(0, pr.left);
+        const safeT = Math.max(0, pr.top);
+        const safeR = Math.max(0, vw - pr.right);
+        const safeB = Math.max(0, vh - pr.bottom);
+        const padX = Math.max(10, Math.round(Math.max(safeL, safeR) * 0.72));
+        const padT = Math.max(6, Math.round(safeT * 0.8));
+        const padB = Math.max(6, Math.round(safeB * 0.55));
+
+        const portrait = vh > vw * 1.05;
+        const availW = Math.max(320, portrait ? vh - padT - padB - 12 : vw - padX * 2);
+        const availH = Math.max(240, portrait ? vw - padX * 2 : vh - padT - padB);
+
+        stageScale = Math.min(availW / STAGE_MIN_W, availH / STAGE_H);
+        const stageW = Math.round(Math.min(STAGE_MAX_W, Math.max(STAGE_MIN_W, availW / stageScale)));
+        const stageH = Math.round(Math.min(560, Math.max(STAGE_H, availH / stageScale)));
+        el.cockpit.style.width = `${stageW}px`;
+        el.cockpit.style.height = `${stageH}px`;
+        anchor.style.transform = portrait
+          ? `translate(-50%, -50%) rotate(90deg) scale(${stageScale.toFixed(4)})`
+          : `translate(-50%, -50%) scale(${stageScale.toFixed(4)})`;
+      }
+
+      function resizeAll() {
+        fitStage();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        fx.w = window.innerWidth;
+        fx.h = window.innerHeight;
+        el.fx.width = Math.floor(fx.w * dpr);
+        el.fx.height = Math.floor(fx.h * dpr);
+        fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        resizeScope();
+      }
+
+      function makeStreak(initSpread) {
+        const a = Math.random() * Math.PI * 2;
+        return {
+          cos: Math.cos(a),
+          sin: Math.sin(a),
+          d: initSpread ? 50 + Math.random() * Math.max(fx.w, fx.h) * 0.65 : 38 + Math.random() * 65,
+          v: 95 + Math.random() * 195,
+          len: 16 + Math.random() * 48,
+          alpha: 0.12 + Math.random() * 0.34,
+          w: 0.8 + Math.random() * 1.4,
+          hot: Math.random() < 0.58
+        };
+      }
+
+      function initFx() {
+        fx.streaks = [];
+        for (let i = 0; i < 84; i++) fx.streaks.push(makeStreak(true));
+      }
+
+      function spawnShockRing() {
+        fx.rings.push({ x: fx.w * 0.5, y: fx.h * 0.46, r: 36, alpha: 0.7 });
+      }
+
+      function spawnPurgeJets() {
+        const origins = [
+          { x: fx.w * 0.2, y: fx.h * 0.94, vx: -90 },
+          { x: fx.w * 0.8, y: fx.h * 0.94, vx: 90 }
+        ];
+        origins.forEach(o => {
+          for (let i = 0; i < 30; i++) {
+            fx.jets.push({
+              x: o.x + (Math.random() - 0.5) * 20,
+              y: o.y,
+              vx: o.vx + (Math.random() - 0.5) * 130,
+              vy: -(380 + Math.random() * 440),
+              r: 7 + Math.random() * 18,
+              life: 1,
+              dec: 1.35 + Math.random()
+            });
+          }
+        });
+      }
+
+      function drawFx(dt) {
+        const { w, h } = fx;
+        if (!w || !h) return;
+        fCtx.clearRect(0, 0, w, h);
+
+        const activeColor = S.boosting ? fx.hot : fx.pri;
+
+        /* 1. 底部 3D 透视速度地平线网格（随真实车速动态奔涌） */
+        const horizonY = h * 0.68;
+        const gridH = h - horizonY;
+        fCtx.save();
+        fCtx.strokeStyle = activeColor;
+        fCtx.lineWidth = 1;
+
+        /* 放射透视纵线 */
+        const cols = 12;
+        for (let i = -cols; i <= cols; i++) {
+          const topX = w * 0.5 + i * (w * 0.035);
+          const botX = w * 0.5 + i * (w * 0.16);
+          fCtx.globalAlpha = S.boosting ? 0.11 : 0.055;
+          fCtx.beginPath();
+          fCtx.moveTo(topX, horizonY);
+          fCtx.lineTo(botX, h);
+          fCtx.stroke();
+        }
+
+        /* 透视推进横线 */
+        const phase = (S.roadOffset % 48) / 48;
+        for (let j = 0; j < 7; j++) {
+          const t = (j + phase) / 7;
+          const persp = t * t;
+          const y = horizonY + persp * gridH;
+          fCtx.globalAlpha = persp * (S.boosting ? 0.16 : 0.08);
+          fCtx.beginPath();
+          fCtx.moveTo(0, y);
+          fCtx.lineTo(w, y);
+          fCtx.stroke();
+        }
+        fCtx.restore();
+
+        /* 2. 8× 跃迁速度粒子线 */
+        const goalWarp = S.boosting ? 8.2 : (S.arming ? 2.4 : Math.max(0.7, S.shown / 120));
+        fx.warp += (goalWarp - fx.warp) * Math.min(1, dt * 8);
+        const cx = w * 0.5;
+        const cy = h * 0.46;
+        const maxR = Math.hypot(w, h) * 0.63;
+        const lenMul = 1 + (fx.warp - 1) * 0.25;
+
+        for (let i = 0; i < fx.streaks.length; i++) {
+          const p = fx.streaks[i];
+          p.d += p.v * fx.warp * dt;
+          if (p.d > maxR) {
+            fx.streaks[i] = makeStreak(false);
+            continue;
+          }
+          const sl = p.len * lenMul * (0.45 + p.d / maxR);
+          fCtx.beginPath();
+          fCtx.moveTo(cx + p.cos * p.d, cy + p.sin * p.d);
+          fCtx.lineTo(cx + p.cos * (p.d + sl), cy + p.sin * (p.d + sl));
+          fCtx.strokeStyle = (S.boosting && p.hot) ? fx.hot : fx.pri;
+          fCtx.globalAlpha = S.boosting ? Math.min(0.85, p.alpha * 1.9) : p.alpha * 0.68;
+          fCtx.lineWidth = S.boosting ? p.w * 1.25 : p.w;
+          fCtx.stroke();
+        }
+
+        /* 3. 点火扩散冲击波环 */
+        for (let i = fx.rings.length - 1; i >= 0; i--) {
+          const rg = fx.rings[i];
+          rg.r += 1400 * dt;
+          rg.alpha -= 1.4 * dt;
+          if (rg.alpha <= 0) {
+            fx.rings.splice(i, 1);
+            continue;
+          }
+          fCtx.beginPath();
+          fCtx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          fCtx.strokeStyle = fx.hot;
+          fCtx.globalAlpha = rg.alpha;
+          fCtx.lineWidth = 2.6;
+          fCtx.stroke();
+        }
+
+        /* 4. 管路吹扫高压冰雾喷流 */
+        for (let i = fx.jets.length - 1; i >= 0; i--) {
+          const m = fx.jets[i];
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.vx *= 0.96;
+          m.vy *= 0.94;
+          m.r += 44 * dt;
+          m.life -= m.dec * dt;
+          if (m.life <= 0) {
+            fx.jets.splice(i, 1);
+            continue;
+          }
+          fCtx.beginPath();
+          fCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          fCtx.fillStyle = fx.cryo;
+          fCtx.globalAlpha = m.life * 0.28;
+          fCtx.fill();
+        }
+
+        fCtx.globalAlpha = 1;
+      }
+
+      /* ==================== 控件同步与交互绑定 ==================== */
+      function toggleDrawer(open) {
+        S.drawerOpen = Boolean(open);
+        el.drawer.classList.toggle('open', S.drawerOpen);
+        el.backdrop.classList.toggle('open', S.drawerOpen);
+        el.gearBtn.classList.toggle('on', S.drawerOpen);
+      }
+
+      function syncControlsUI() {
+        Object.keys(el.inputs).forEach(k => {
+          if (document.activeElement !== el.inputs[k]) el.inputs[k].value = S[k];
+        });
+
+        const mp = matchPreset();
+        el.presetBtns.forEach(b => {
+          b.classList.toggle('on', b.dataset.preset === mp);
+          b.disabled = S.boosting || S.arming;
+        });
+
+        el.themeBtns.forEach(b => b.classList.toggle('on', b.dataset.themeOpt === S.theme));
+        el.modeBtns.forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+        el.bmodeBtns.forEach(b => {
+          b.classList.toggle('on', b.dataset.bmode === S.boostMode);
+          b.disabled = S.boosting || S.arming || S.refilling;
+        });
+        el.tmodeBtns.forEach(b => b.classList.toggle('on', b.dataset.tmode === S.triggerMode));
+
+        el.stageTag.textContent = S.boostMode === 'double' ? 'DUAL STAGE' : 'SINGLE';
+        el.protectBtn.classList.toggle('on', S.protect);
+        el.protectBtn.textContent = S.protect ? '开启 ON' : '关闭 OFF';
+
+        el.sfxBtn.classList.toggle('on', S.sfx);
+        const w1 = document.getElementById('sfxW1');
+        const w2 = document.getElementById('sfxW2');
+        if (w1) w1.style.display = S.sfx ? '' : 'none';
+        if (w2) w2.style.display = S.sfx ? '' : 'none';
+      }
+
+      function bindInteractions() {
+        /* 主点火扳机：兼容 LATCH (单击切换) 与 HOLD (按住点喷，松开即停) */
+        el.boostBtn.addEventListener('pointerdown', e => {
+          if (e.button && e.button !== 0) return;
+          if (S.triggerMode === 'hold') {
+            e.preventDefault();
+            startBoost();
+          }
+        });
+
+        const endHoldPointer = () => {
+          if (S.triggerMode === 'hold' && (S.boosting || S.arming) && !S.holdingKey) {
+            stopBoost('点喷松开 · 电磁阀即时闭锁', '');
+          }
+        };
+        window.addEventListener('pointerup', endHoldPointer);
+        el.boostBtn.addEventListener('pointercancel', endHoldPointer);
+
+        el.boostBtn.addEventListener('click', () => {
+          if (S.triggerMode === 'latch') {
+            if (S.boosting || S.arming) stopBoost('驾驶员切断氮气推进', '');
+            else startBoost();
+          }
+        });
+
+        /* 扳机模式切换 */
+        el.tmodeBtns.forEach(b => {
+          b.addEventListener('click', () => {
+            S.triggerMode = b.dataset.tmode === 'hold' ? 'hold' : 'latch';
+            syncControlsUI();
+            saveCfg();
+            logEcu(`扳机模式已切换为: ${S.triggerMode === 'hold' ? 'HOLD 按住点喷' : 'LATCH 锁止连喷'}`, 'ok');
+          });
+        });
+
+        /* 气瓶独立阀门隔离点击 */
+        [0, 1].forEach(i => {
+          el.tankUnit[i].addEventListener('click', () => {
+            if (S.boosting || S.arming) {
+              logEcu('推进期间禁止切换单瓶隔离手阀', 'warn');
+              return;
+            }
+            S.tankEnabled[i] = !S.tankEnabled[i];
+            Synth.beep(false);
+            logEcu(`TANK-${i === 0 ? 'A' : 'B'} 手动阀门已${S.tankEnabled[i] ? '开启 [ARMED]' : '关闭隔离 [ISOLATED]'}`, S.tankEnabled[i] ? 'ok' : 'warn');
+          });
+        });
+
+        el.purgeBtn.addEventListener('click', purgePipes);
+        el.heaterBtn.addEventListener('click', toggleHeater);
+        el.refillBtn.addEventListener('click', refillTanks);
+
+        el.gearBtn.addEventListener('click', () => toggleDrawer(!S.drawerOpen));
+        el.closeDrawerBtn.addEventListener('click', () => toggleDrawer(false));
+        el.backdrop.addEventListener('click', () => toggleDrawer(false));
+
+        el.sfxBtn.addEventListener('click', () => {
+          S.sfx = !S.sfx;
+          if (!S.sfx) Synth.igniteStop(false);
+          else if (S.boosting) Synth.igniteStart();
+          else Synth.beep(false);
+          syncControlsUI();
+          saveCfg();
+        });
+
+        el.fsBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+            if (req) req.call(document.documentElement).catch(() => {});
+          } else {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) ex.call(document).catch(() => {});
+          }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+          el.fsBtn.classList.toggle('on', Boolean(document.fullscreenElement));
+        });
+
+        el.sysPill.addEventListener('click', () => {
+          logEcu(`ECU 快照 · ${Math.round(S.shown)} km/h (G${S.gear}) | 储气 ${Math.round(S.nitro[0])}%/${Math.round(S.nitro[1])}% | 瓶温 ${S.temp.toFixed(1)}°C`, 'ok');
+        });
+
+        el.vMaxBox.addEventListener('click', () => {
+          S.vMax = Math.round(S.shown);
+          Synth.beep(false);
+          logEcu(`极速记录 (V-MAX) 已清零重置为 ${S.vMax} km/h`, 'ok');
+        });
+
+        el.srcChip.addEventListener('click', () => {
+          setSpeedSource(S.mode === 'sim' ? 'real' : 'sim');
+        });
+
+        el.presetBtns.forEach(b => {
+          b.addEventListener('click', () => applyPreset(b.dataset.preset));
+        });
+
+        el.themeBtns.forEach(b => {
+          b.addEventListener('click', () => {
+            S.theme = b.dataset.themeOpt;
+            document.documentElement.setAttribute('data-theme', S.theme);
+            syncPalette();
+            syncControlsUI();
+            saveCfg();
+            logEcu(`座舱氛围主题已切换: ${b.textContent}`, 'ok');
+          });
+        });
+
+        el.modeBtns.forEach(b => {
+          b.addEventListener('click', () => setSpeedSource(b.dataset.mode));
+        });
+
+        el.bmodeBtns.forEach(b => {
+          b.addEventListener('click', () => {
+            if (S.boosting || S.arming || S.refilling) return;
+            S.boostMode = b.dataset.bmode === 'double' ? 'double' : 'single';
+            syncControlsUI();
+            validateParams();
+            saveCfg();
+            logEcu(`供气并列策略已设为: ${S.boostMode.toUpperCase()}`, 'ok');
+          });
+        });
+
+        el.protectBtn.addEventListener('click', () => {
+          S.protect = !S.protect;
+          if (!S.protect && S.cooling) S.cooling = false;
+          syncControlsUI();
+          saveCfg();
+          logEcu(`低温冰堵断阀保护已${S.protect ? '开启' : '关闭'}`, S.protect ? 'ok' : 'warn');
+        });
+
+        /* 支持长按连发的步进按钮 */
+        document.querySelectorAll('[data-step]').forEach(btn => {
+          const key = btn.dataset.step;
+          const dir = Number(btn.dataset.dir) || 1;
+          const cfg = LIMITS[key];
+          if (!cfg) return;
+
+          let hTimer = null;
+          let rTimer = null;
+          let held = false;
+
+          const stepOnce = () => {
+            S[key] = clampVal(key, S[key] + dir * cfg.step);
+            el.inputs[key].value = S[key];
+            syncControlsUI();
+            validateParams();
+            saveCfg();
+          };
+
+          const stopHold = () => {
+            if (hTimer) { clearTimeout(hTimer); hTimer = null; }
+            if (rTimer) { clearInterval(rTimer); rTimer = null; }
+          };
+
+          btn.addEventListener('pointerdown', e => {
+            if (e.button && e.button !== 0) return;
+            held = false;
+            stopHold();
+            hTimer = setTimeout(() => {
+              held = true;
+              rTimer = setInterval(stepOnce, 75);
+            }, 340);
+          });
+
+          window.addEventListener('pointerup', stopHold);
+          btn.addEventListener('pointerleave', stopHold);
+          btn.addEventListener('pointercancel', stopHold);
+
+          btn.addEventListener('click', () => {
+            if (held) { held = false; return; }
+            stepOnce();
+          });
+        });
+
+        Object.keys(el.inputs).forEach(k => {
+          const inp = el.inputs[k];
+          inp.addEventListener('input', () => {
+            const v = Number(inp.value);
+            if (Number.isFinite(v) && inp.value.trim() !== '') {
+              S[k] = clampVal(k, v);
+              validateParams();
+            }
+          });
+          inp.addEventListener('change', () => {
+            S[k] = clampVal(k, inp.value);
+            inp.value = S[k];
+            syncControlsUI();
+            validateParams();
+            saveCfg();
+          });
+        });
+
+        el.resetBtn.addEventListener('click', () => {
+          if (S.boosting || S.arming) return;
+          Object.keys(LIMITS).forEach(k => { S[k] = DEFAULTS[k]; });
+          S.protect = DEFAULTS.protect;
+          S.boostMode = DEFAULTS.boostMode;
+          S.triggerMode = DEFAULTS.triggerMode;
+          S.theme = DEFAULTS.theme;
+          S.tankEnabled = [true, true];
+          document.documentElement.setAttribute('data-theme', S.theme);
+          syncPalette();
+          setSpeedSource(DEFAULTS.mode, true);
+          syncControlsUI();
+          validateParams();
+          saveCfg();
+          Synth.beep(false);
+          logEcu('已恢复 APEX-OS v2.0 出厂调校参数', 'ok');
+        });
+
+        /* 全键盘战术热键 */
+        window.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            if (S.drawerOpen) { e.preventDefault(); toggleDrawer(false); }
+            return;
+          }
+          const tag = e.target && e.target.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (e.repeat) return;
+            if (S.triggerMode === 'hold') {
+              S.holdingKey = true;
+              startBoost();
+            } else {
+              if (S.boosting || S.arming) stopBoost('驾驶员切断氮气推进', '');
+              else startBoost();
+            }
+          } else if (!e.repeat) {
+            if (e.key === 'r' || e.key === 'R') { e.preventDefault(); refillTanks(); }
+            else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); purgePipes(); }
+            else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); toggleHeater(); }
+            else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setSpeedSource(S.mode === 'sim' ? 'real' : 'sim'); }
+            else if (e.key === '1') { applyPreset('street'); }
+            else if (e.key === '2') { applyPreset('track'); }
+            else if (e.key === '3') { applyPreset('drag'); }
+          }
+        });
+
+        window.addEventListener('keyup', e => {
+          if (e.code === 'Space' && S.holdingKey) {
+            S.holdingKey = false;
+            if (S.triggerMode === 'hold' && (S.boosting || S.arming)) {
+              stopBoost('点喷结束 · 电磁阀闭锁', '');
+            }
+          }
+        });
+
+        window.addEventListener('resize', resizeAll);
+        window.addEventListener('orientationchange', () => setTimeout(resizeAll, 90));
+
+        /* 移动端屏幕常亮 */
+        async function lockScreen() {
+          if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+            try { await navigator.wakeLock.request('screen'); } catch (_) {}
+          }
+        }
+        lockScreen();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') lockScreen();
+        });
+      }
+
+      /* ==================== 系统初始化引导 ==================== */
+      function boot() {
+        initDialGeometry();
+        el.clock.textContent = fmtClock(new Date());
+        setInterval(() => { el.clock.textContent = fmtClock(new Date()); }, 1000);
+
+        loadCfg();
+        document.documentElement.setAttribute('data-theme', S.theme);
+        for (let i = 0; i < 45; i++) S.trace.push({ v: CRUISE_SPEED, p: 1.12 });
+
+        syncPalette();
+        resizeAll();
+        initFx();
+        bindInteractions();
+        syncControlsUI();
+        validateParams();
+
+        logEcu('APEX // N₂O PROPULSION OS v2.0 全息座舱已上线', 'ok');
+        if (S.mode === 'real') setSpeedSource('real', true);
+        else logEcu('提示: 支持 [锁止连喷 / 按住点喷] 切换 · 点击气瓶可独立开关阀门', '');
+
+        let prev = performance.now();
+        function frame(now) {
+          const dt = Math.min(0.1, Math.max(0.001, (now - prev) / 1000));
+          prev = now;
+          stepPhysics(dt, now);
+          renderCockpit();
+          drawScope();
+          drawFx(dt);
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
