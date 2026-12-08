@@ -1510,6 +1510,14 @@ def build_ios_arm64_binary() -> bytes:
             raw_p.ljust(csize - 24, b"\x00")
         )
 
+    # LC_LOAD_WEAK_DYLIB (0x80000018) for CarPlay.framework so dyld & CarKit see direct CarPlay linkage
+    cp_dylib = b"/System/Library/Frameworks/CarPlay.framework/CarPlay\x00"
+    cp_csize = align_up(24 + len(cp_dylib), 8)
+    cmds.append(
+        struct.pack("<IIIIII", 0x80000018, cp_csize, 24, 2, 0x00010000, 0x00010000) +
+        cp_dylib.ljust(cp_csize - 24, b"\x00")
+    )
+
     # LC_RPATH (@executable_path/Frameworks) for Sideloadly / ESign / Feather dylib injection compatibility
     rpath_str = b"@executable_path/Frameworks\x00"
     rp_csize = align_up(12 + len(rpath_str), 8)
@@ -1670,6 +1678,14 @@ def build_info_plist(exec_name: str, bundle_id: str, display_name: str, ver_str:
             "UIInterfaceOrientationLandscapeLeft",
         ],
         "NSLocationWhenInUseUsageDescription": "用于实时读取车辆 GPS 地面车速并在氮气加速 HUD 与 CarPlay 车机大屏显示。",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "用于在 CarPlay 车载导航场景下持续读取实时 GPS 车速与行驶状态。",
+        "UIBackgroundModes": [
+            "location",
+            "audio",
+        ],
+        "MKDirectionsApplicationSupportedModes": [
+            "MKDirectionsModeCar",
+        ],
         "CFBundleIcons": {
             "CFBundlePrimaryIcon": {
                 "CFBundleIconFiles": ["AppIcon60x60"],
@@ -1687,6 +1703,7 @@ def build_info_plist(exec_name: str, bundle_id: str, display_name: str, ver_str:
             "UISceneConfigurations": {
                 "UIWindowSceneSessionRoleApplication": [
                     {
+                        "UISceneClassName": "UIWindowScene",
                         "UISceneConfigurationName": "Default Configuration",
                         "UISceneDelegateClassName": "NitroPhoneSceneDelegate",
                     }
@@ -1700,6 +1717,7 @@ def build_info_plist(exec_name: str, bundle_id: str, display_name: str, ver_str:
                 ],
                 "UIWindowSceneSessionRoleExternalDisplayNonInteractive": [
                     {
+                        "UISceneClassName": "UIWindowScene",
                         "UISceneConfigurationName": "External Car Display Configuration",
                         "UISceneDelegateClassName": "NitroExternalSceneDelegate",
                     }

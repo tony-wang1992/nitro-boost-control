@@ -36,9 +36,11 @@ LC_CODE_SIGNATURE = 0x1D
 
 
 def build_entitlements_dict(bundle_id: str) -> dict:
+    team_id = "0000000000"
     return {
-        "application-identifier": bundle_id,
+        "application-identifier": f"{team_id}.{bundle_id}",
         "com.apple.developer.carplay-maps": True,
+        "com.apple.developer.team-identifier": team_id,
         "get-task-allow": True,
     }
 
@@ -342,16 +344,12 @@ def write_deb(path: Path, v: dict, files: dict, rootless: bool, ents_xml: bytes)
 export PATH=/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin:/usr/local/bin:$PATH
 APP="{app_path}"
 chmod 755 "$APP/{v['exec']}"
-ENT="/tmp/{v['exec']}.ents.plist"
-cat > "$ENT" <<'NITRO_ENT_EOF'
-{ents_xml.decode()}NITRO_ENT_EOF
-if command -v ldid >/dev/null 2>&1; then
-  ldid -S"$ENT" "$APP/{v['exec']}" >/dev/null 2>&1 || true
-fi
-rm -f "$ENT"
+# Binary already embeds a verified SHA-256 CodeDirectory v2.4.0 with BOTH XML (slot 5)
+# and ASN.1 DER (slot 7) CarPlay entitlements; do NOT downgrade it with legacy ldid.
 if command -v uicache >/dev/null 2>&1; then
   uicache -p "$APP" >/dev/null 2>&1 || uicache -a >/dev/null 2>&1 || true
 fi
+killall -9 CarPlay >/dev/null 2>&1 || true
 exit 0
 """.encode()
 
@@ -445,7 +443,7 @@ def main():
             name_ascii="Nitro Boost CTRL (CarPlay)",
             desc="Nitro boost HUD v1.4 locked landscape with native CarPlay entitlement for jailbroken iPhone X",
             ver="1.4.0",
-            build="143",
+            build="144",
             html="index.html",
             icon="v1",
             tag="NitroBoost-CTRL-v1.4",
@@ -457,7 +455,7 @@ def main():
             name_ascii="Nitro APEX Cockpit (CarPlay)",
             desc="Nitro APEX cockpit v2.0 locked landscape with native CarPlay entitlement for jailbroken iPhone X",
             ver="2.0.0",
-            build="203",
+            build="204",
             html="nitro-apex-cockpit.html",
             icon="v2",
             tag="NitroApex-OS-v2.0",
