@@ -41,6 +41,7 @@ def build_entitlements_dict(bundle_id: str) -> dict:
         "application-identifier": f"{team_id}.{bundle_id}",
         "com.apple.developer.carplay-maps": True,
         "com.apple.developer.team-identifier": team_id,
+        "com.apple.private.security.container-required": True,
         "get-task-allow": True,
     }
 
@@ -271,6 +272,7 @@ def verify_fakesign(data: bytes, identifier: str, info_plist_bytes: bytes):
     assert emagic == CSMAGIC_ENTITLEMENTS
     ents = plistlib.loads(data[e_xml + 8:e_xml + elen])
     assert ents.get("com.apple.developer.carplay-maps") is True
+    assert ents.get("com.apple.private.security.container-required") is True
     assert "platform-application" not in ents, "platform-application breaks WKWebView on iOS 15/16!"
     assert data[cd + hoff - 5 * 32:cd + hoff - 4 * 32] == hashlib.sha256(data[e_xml:e_xml + elen]).digest()
 
@@ -340,12 +342,20 @@ def write_deb(path: Path, v: dict, files: dict, rootless: bool, ents_xml: bytes)
     app_path = f"{prefix}/Applications/{v['exec']}.app"
     arch = "iphoneos-arm64" if rootless else "iphoneos-arm"
 
+    ents_xml_str = ents_xml.decode("utf-8")
     postinst = f"""#!/bin/sh
 export PATH=/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin:/usr/local/bin:$PATH
 APP="{app_path}"
 chmod 755 "$APP/{v['exec']}"
-# Binary already embeds a verified SHA-256 CodeDirectory v2.4.0 with BOTH XML (slot 5)
-# and ASN.1 DER (slot 7) CarPlay entitlements; do NOT downgrade it with legacy ldid.
+# Re-sign with device-native Procursus ldid when available so iOS LaunchServices
+# immediately indexes com.apple.developer.carplay-maps & container-required entitlements.
+if command -v ldid >/dev/null 2>&1; then
+  TMP_ENT="/tmp/{v['exec']}_ent.plist"
+  cat > "$TMP_ENT" << 'NITRO_ENT_EOF'
+{ents_xml_str}NITRO_ENT_EOF
+  ldid -S"$TMP_ENT" -I"{v['bundle']}" "$APP/{v['exec']}" >/dev/null 2>&1 || true
+  rm -f "$TMP_ENT"
+fi
 if command -v uicache >/dev/null 2>&1; then
   uicache -p "$APP" >/dev/null 2>&1 || uicache -a >/dev/null 2>&1 || true
 fi
@@ -442,8 +452,8 @@ def main():
             display="氮气控制台",
             name_ascii="Nitro Boost CTRL (CarPlay)",
             desc="Nitro boost HUD v1.4 locked landscape with native CarPlay entitlement for jailbroken iPhone X",
-            ver="1.4.0",
-            build="144",
+            ver="1.4.5",
+            build="145",
             html="index.html",
             icon="v1",
             tag="NitroBoost-CTRL-v1.4",
@@ -454,8 +464,8 @@ def main():
             display="APEX氮气座舱",
             name_ascii="Nitro APEX Cockpit (CarPlay)",
             desc="Nitro APEX cockpit v2.0 locked landscape with native CarPlay entitlement for jailbroken iPhone X",
-            ver="2.0.0",
-            build="204",
+            ver="2.0.5",
+            build="205",
             html="nitro-apex-cockpit.html",
             icon="v2",
             tag="NitroApex-OS-v2.0",

@@ -5,7 +5,7 @@
 **零 Xcode · 零 Android Studio · 纯 Python 手写编译器打造的跨平台车载全息氮气加速座舱**
 
 [![Live Showcase](https://img.shields.io/badge/🌐_项目介绍页-GitHub_Pages-00e5ff?style=for-the-badge)](https://tony-wang1992.github.io/nitro-boost-control/)
-[![Release](https://img.shields.io/badge/📦_成品下载-v2.0.4-ff5526?style=for-the-badge)](https://github.com/tony-wang1992/nitro-boost-control/releases/latest)
+[![Release](https://img.shields.io/badge/📦_成品下载-v2.0.5-ff5526?style=for-the-badge)](https://github.com/tony-wang1992/nitro-boost-control/releases/latest)
 [![iOS CarPlay](https://img.shields.io/badge/iOS_14--18+-CarPlay_%7C_TrollStore_%7C_JB-00ffb2?style=for-the-badge&logo=apple&logoColor=white)](#ios-安装指南)
 [![Android APK](https://img.shields.io/badge/Android_7--15-GS8_车机_%7C_v1+v2_签名-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#android-安装指南)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffc233?style=for-the-badge)](LICENSE)
@@ -48,15 +48,15 @@
 
 | 文件名 | 版本 | 包名 | 适用设备 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0-GS8.apk`](dist/android/NitroApex-OS-v2.0-GS8.apk) | v2.0.4 | `com.antigravity.nitroapex.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
-| [`NitroBoost-CTRL-v1.4-GS8.apk`](dist/android/NitroBoost-CTRL-v1.4-GS8.apk) | v1.4.4 | `com.antigravity.nitroboost.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
+| [`NitroApex-OS-v2.0-GS8.apk`](dist/android/NitroApex-OS-v2.0-GS8.apk) | v2.0.5 | `com.antigravity.nitroapex.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
+| [`NitroBoost-CTRL-v1.4-GS8.apk`](dist/android/NitroBoost-CTRL-v1.4-GS8.apk) | v1.4.5 | `com.antigravity.nitroboost.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
 
 ### 🍎 iOS CarPlay 未签名版（适合 ESign / Feather / Sideloadly / AltStore / 爱思助手自签）
 
 | 文件名 | 版本 | Bundle ID | 说明 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0-CarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0-CarPlay-Unsigned.ipa) | v2.0.0 | `com.antigravity.nitroapex.os` | 预留 `0x8000` `__LINKEDIT` 防止自签闪退 |
-| [`NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa) | v1.4.0 | `com.antigravity.nitroboost.ctrl` | 兼容 iOS 14–18+ 自签工具 |
+| [`NitroApex-OS-v2.0-CarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0-CarPlay-Unsigned.ipa) | v2.0.5 | `com.antigravity.nitroapex.os` | 预留 `0x8000` `__LINKEDIT` 防止自签闪退 |
+| [`NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa) | v1.4.5 | `com.antigravity.nitroboost.ctrl` | 兼容 iOS 14–18+ 自签工具 |
 
 ### 🔓 iOS 巨魔商店（TrollStore）与越狱版（内置 XML + DER 双格式 CarPlay 权限签名）
 
@@ -163,6 +163,23 @@ python verify_apks.py
 - **非越狱设备（自签）**：下载 `dist/*-CarPlay-Unsigned.ipa`，使用 **ESign / Feather / Sideloadly / AltStore / 爱思助手** 导入个人或企业证书签名安装。
 - **TrollStore 巨魔商店**：直接下载 `dist/jailbreak/*-TrollStore.tipa`，分享至 TrollStore 即可永久安装并自动激活 `com.apple.developer.carplay-maps` 权限。
 - **越狱设备**：根据越狱类型（Rootless 或 Rootful）下载对应 `.deb`，使用 **Sileo / Zebra / Filza** 安装并注销桌面（Respring）。
+
+---
+
+## 📝 更新日志
+
+### v2.0.5 / v1.4.5（2026-12-08）
+
+**更新原因：**
+在 **iPhone X（iOS 16.7.15 + Dopamine 无根越狱 + CarPlay）** 实机连接调试中发现三个影响使用的关键问题：
+1. 系统服务未识别手写 Ad-Hoc 签名中的 `com.apple.developer.carplay-maps` 权限，导致 App 只能经由 CarBridge 桥接并在 SpringBoard（`SBSceneView _updateReferenceSize:andOrientation:`）触发 `SIGABRT` 崩溃；
+2. 越狱包安装到 `/var/jb/Applications/` 后缺少 `com.apple.private.security.container-required` 容器权限，内核拦截写入 `Library/WebKit` 导致 `WKWebView` 渲染进程无法拉起、进入黑屏；
+3. 前端缩放舞台在 CarPlay 车机视口比例下误触发 `rotate(90deg)`，导致中控屏画面倒转 90° 而非正常横屏显示。
+
+**更新内容：**
+- **修复 CarPlay 中控画面旋转 90°**：`nitro-apex-cockpit.html` 与 `index.html` 的 `fitStage()` 检测到 CarPlay 屏幕或原生 iOS WebView 环境时禁用 `rotate(90deg)`，中控始终保持正常水平横屏自适应。
+- **修复越狱版进入黑屏 & 原生 CarPlay 权限生效**：`build_jailbreak_packages.py` 补充 `com.apple.private.security.container-required = true` 容器权限，并在 `.deb` 的 `postinst` 中自动调用设备原生 `ldid` 重签与 `uicache` 刷新，使 iOS LaunchServices 完整识别 `com.apple.developer.carplay-maps` 与 WebKit 沙盒容器（越狱设备安装 `.deb` 后建议在 CarBridge 中关闭本应用桥接，直接走原生 CarPlay 通道）。
+- **版本号同步与 App 内标注**：APEX 座舱更新至 **v2.0.5（build 205）**，CTRL 控制台更新至 **v1.4.5（build 145）**，并在两款 App 顶部栏与 ECU 启动日志内直接显示完整版本号；同步重新编译并校验 `dist/` 下全部 12 个安装包及在线演示页。
 
 ---
 
