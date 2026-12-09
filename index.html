@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070a0d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>NITRO-BOOST // CTRL v1.4.6 — 氮气加速控制台</title>
+  <title>NITRO-BOOST // CTRL v1.4.7 — 氮气加速控制台</title>
   <style>
     :root {
       /* 基础暗场座舱层级 */
@@ -234,8 +234,7 @@
       width: 26px;
       height: 26px;
       pointer-events: none;
-      transition: border-color 0.25s ease, filter 0.25s ease;
-      filter: drop-shadow(0 0 7px var(--neon));
+      transition: border-color 0.25s ease;
     }
 
     .frame::before {
@@ -266,7 +265,6 @@
     .frame.boosted::before,
     .frame.boosted::after {
       border-color: var(--hot);
-      filter: drop-shadow(0 0 9px var(--hot));
     }
 
     @keyframes shake {
@@ -977,7 +975,10 @@
 
     .bottle .bubbles {
       position: absolute;
-      inset: 0;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: calc(100% + 90px);
       background-image:
         radial-gradient(circle at 24% 80%, var(--glass-a) 1.5px, transparent 2px),
         radial-gradient(circle at 68% 60%, var(--glass-a) 2px, transparent 2.5px),
@@ -987,6 +988,7 @@
       opacity: 0.45;
       animation: bubbleRise 3.4s linear infinite;
       pointer-events: none;
+      will-change: transform;
     }
 
     .bottle-card.active .bottle .bubbles,
@@ -996,8 +998,8 @@
     }
 
     @keyframes bubbleRise {
-      0%   { background-position: 0 0; }
-      100% { background-position: 0 -90px; }
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(0, -90px, 0); }
     }
 
     .bottle .fill::before {
@@ -1027,8 +1029,8 @@
     }
 
     @keyframes wave {
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-60px); }
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-60px, 0, 0); }
     }
 
     .bottle .ticks {
@@ -1414,6 +1416,7 @@
     .bar-fill {
       height: 100%;
       width: 100%;
+      transform-origin: left center;
       border-radius: 6px;
       background: linear-gradient(90deg, var(--neon) 0%, var(--neon2) 100%);
       box-shadow: 0 0 14px var(--neon-mid);
@@ -1616,9 +1619,11 @@
 
     .stat-meter-fill {
       height: 100%;
-      width: 20%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0.2);
       background: var(--neon);
-      transition: width 0.12s linear, background-color 0.25s ease;
+      transition: background-color 0.25s ease;
     }
 
     .frame.boosted .stat-meter-fill.hot-bar { background: var(--hot); }
@@ -1710,7 +1715,7 @@
         <div class="brand">
           <span class="dot" aria-hidden="true"></span>
           <b>NITRO-BOOST</b>
-          <span class="ver">// CTRL v1.4.6</span>
+          <span class="ver">// CTRL v1.4.7</span>
           <span class="chem">[ N₂O ]</span>
         </div>
         <div class="hdr-right">
@@ -2080,7 +2085,8 @@
         stageScale: 1,
         logs: [],
         history: [],
-        historySampleT: 0
+        historySampleT: 0,
+        historyDirty: true
       };
 
       /* Web Audio 合成器引擎 */
@@ -2088,6 +2094,17 @@
         let ctx = null;
         let boostNodes = null;
         let noiseBuf = null;
+        let idleTimer = null;
+
+        function scheduleIdleSuspend(delayMs = 2200) {
+          if (idleTimer) clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => {
+            idleTimer = null;
+            if (!boostNodes && ctx && ctx.state === 'running') {
+              ctx.suspend().catch(() => {});
+            }
+          }, delayMs);
+        }
 
         function ensure() {
           if (!S.sfx) return null;
@@ -2101,6 +2118,7 @@
             const data = noiseBuf.getChannelData(0);
             for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
           }
+          if (!boostNodes) scheduleIdleSuspend();
           return ctx;
         }
 
@@ -2180,6 +2198,7 @@
           harm.start(now);
           noise.start(now);
           boostNodes = { sub, harm, engFilter, engGain, noise, nGain };
+          if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
         }
 
         function updateBoostPitch(speedKmh) {
@@ -2223,6 +2242,7 @@
             src.start(now);
             src.stop(now + 0.36);
           }
+          scheduleIdleSuspend(1800);
         }
 
         function playPurge() {
@@ -2498,7 +2518,7 @@
         setValidate();
         saveConfig();
         AudioFX.playChime(false);
-        addLog('已恢复出厂默认调校参数 (CTRL v1.4.6 DEFAULTS)', 'ok');
+        addLog('已恢复出厂默认调校参数 (CTRL v1.4.7 DEFAULTS)', 'ok');
       }
 
       function setValidate() {
@@ -2953,6 +2973,30 @@
           S.historySampleT = 0;
           S.history.push({ v: S.shown, hot: S.boosting });
           if (S.history.length > 90) S.history.shift();
+          S.historyDirty = true;
+        }
+      }
+
+      const uiCache = {
+        statusCls: '',
+        litCount: -1,
+        litArming: null,
+        bstateCls: ['', ''],
+        bfillH: [-1, -1],
+        barScale: -1,
+        meterThrust: -1,
+        meterManifold: -1,
+        meterTemp: -1,
+        lastScopeBoost: null,
+        lastScopeTarget: -1
+      };
+
+      function setMeterScale(node, cacheKey, ratio) {
+        const clamped = Math.max(0, Math.min(1, ratio));
+        const q = Math.round(clamped * 250) / 250;
+        if (uiCache[cacheKey] !== q) {
+          uiCache[cacheKey] = q;
+          node.style.transform = `scaleX(${q})`;
         }
       }
 
@@ -2962,26 +3006,29 @@
         el.frame.classList.toggle('boosted', S.boosting);
         el.frame.classList.toggle('cooling', S.cooling);
 
-        el.status.className = '';
+        let stCls = 'st-standby';
+        let stTxt = 'ARMED·STANDBY';
         if (S.boosting) {
-          setTxt(el.status, 'BOOSTING');
-          el.status.classList.add('st-boosting');
+          stTxt = 'BOOSTING';
+          stCls = 'st-boosting';
         } else if (S.arming) {
-          setTxt(el.status, 'ARMING');
-          el.status.classList.add('st-arming');
+          stTxt = 'ARMING';
+          stCls = 'st-arming';
         } else if (S.refilling) {
-          setTxt(el.status, 'REFILLING');
-          el.status.classList.add('st-refilling');
+          stTxt = 'REFILLING';
+          stCls = 'st-refilling';
         } else if (S.cooling) {
-          setTxt(el.status, 'COOLDOWN');
-          el.status.classList.add('st-cooldown');
+          stTxt = 'COOLDOWN';
+          stCls = 'st-cooldown';
         } else if (bothEmpty) {
-          setTxt(el.status, 'NITRO OUT');
-          el.status.classList.add('st-out');
-        } else {
-          setTxt(el.status, 'ARMED·STANDBY');
-          el.status.classList.add('st-standby');
+          stTxt = 'NITRO OUT';
+          stCls = 'st-out';
         }
+        if (uiCache.statusCls !== stCls) {
+          uiCache.statusCls = stCls;
+          el.status.className = stCls;
+        }
+        setTxt(el.status, stTxt);
 
         const curSpd = S.shown || 0;
         const spdInt = String(Math.round(curSpd));
@@ -2995,16 +3042,20 @@
           : Math.max(0.06, Math.min(1, curSpd / Math.max(160, S.target)));
         const litCount = Math.round(ratio * SHIFT_COUNT);
         el.shiftStrip.classList.toggle('redline', S.boosting && curSpd >= S.target - 6);
-        for (let i = 0; i < SHIFT_COUNT; i++) {
-          const led = el.shiftLeds[i];
-          if (i < litCount) {
-            if (S.arming) led.className = 'shift-led on-w';
-            else if (i < 8) led.className = 'shift-led on-c';
-            else if (i < 15) led.className = 'shift-led on-g';
-            else if (i < 20) led.className = 'shift-led on-w';
-            else led.className = 'shift-led on-h';
-          } else {
-            led.className = 'shift-led';
+        if (uiCache.litCount !== litCount || uiCache.litArming !== S.arming) {
+          uiCache.litCount = litCount;
+          uiCache.litArming = S.arming;
+          for (let i = 0; i < SHIFT_COUNT; i++) {
+            const led = el.shiftLeds[i];
+            let cls = 'shift-led';
+            if (i < litCount) {
+              if (S.arming) cls = 'shift-led on-w';
+              else if (i < 8) cls = 'shift-led on-c';
+              else if (i < 15) cls = 'shift-led on-g';
+              else if (i < 20) cls = 'shift-led on-w';
+              else cls = 'shift-led on-h';
+            }
+            if (led.className !== cls) led.className = cls;
           }
         }
 
@@ -3030,7 +3081,11 @@
           const isActive = (S.boosting || S.arming) && S.actives.includes(i);
           const bottleBar = (pct / 100) * 62.0 * tempFactor;
 
-          el.bfill[i].style.height = `${pct.toFixed(1)}%`;
+          const qH = Math.round(pct * 5) / 5;
+          if (uiCache.bfillH[i] !== qH) {
+            uiCache.bfillH[i] = qH;
+            el.bfill[i].style.height = `${qH.toFixed(1)}%`;
+          }
           el.bfill[i].classList.toggle('low', pct > 0.1 && pct < 25);
           setTxt(el.bpct[i], `${Math.round(pct)}%`);
           setTxt(el.bpsi[i], `${bottleBar.toFixed(1)} bar`);
@@ -3040,27 +3095,31 @@
           el.bcard[i].classList.toggle('empty', isEmpty && !S.refilling);
           el.bcard[i].classList.toggle('filling', S.refilling);
 
-          el.bstate[i].className = 'bstate';
+          let bsCls = 'bstate';
+          let bsTxt = 'READY';
           if (S.refilling && pct < 100) {
-            setTxt(el.bstate[i], 'FILLING');
-            el.bstate[i].classList.add('filling');
+            bsTxt = 'FILLING';
+            bsCls = 'bstate filling';
           } else if (S.boosting && isActive) {
-            setTxt(el.bstate[i], 'FLOWING');
-            el.bstate[i].classList.add('flowing');
+            bsTxt = 'FLOWING';
+            bsCls = 'bstate flowing';
           } else if (S.arming && isActive) {
-            setTxt(el.bstate[i], 'ARMING');
-            el.bstate[i].classList.add('arming');
+            bsTxt = 'ARMING';
+            bsCls = 'bstate arming';
           } else if (isEmpty) {
-            setTxt(el.bstate[i], 'EMPTY');
-            el.bstate[i].classList.add('empty');
-          } else {
-            setTxt(el.bstate[i], 'READY');
+            bsTxt = 'EMPTY';
+            bsCls = 'bstate empty';
           }
+          if (uiCache.bstateCls[i] !== bsCls) {
+            uiCache.bstateCls[i] = bsCls;
+            el.bstate[i].className = bsCls;
+          }
+          setTxt(el.bstate[i], bsTxt);
         }
 
         const total = (S.nitro[0] + S.nitro[1]) * 0.5;
         setTxt(el.totalPct, `${Math.round(total)}%`);
-        el.barFill.style.width = `${total.toFixed(1)}%`;
+        setMeterScale(el.barFill, 'barScale', total / 100);
         el.barFill.classList.toggle('out', total <= 0.1);
         el.barFill.classList.toggle('low', total > 0.1 && total < 20);
         el.barFill.classList.toggle('warn', total >= 20 && total < 45);
@@ -3098,35 +3157,44 @@
 
         setTxt(el.numThrust, S.thrust.toFixed(1));
         el.statThrust.classList.toggle('hot-hi', S.boosting);
-        el.meterThrust.style.width = `${Math.min(100, (S.thrust / 16) * 100).toFixed(1)}%`;
+        setMeterScale(el.meterThrust, 'meterThrust', S.thrust / 16);
 
         setTxt(el.numManifold, S.boostP.toFixed(2));
         el.statManifold.classList.toggle('hot-hi', S.boosting);
-        el.meterManifold.style.width = `${Math.min(100, (S.boostP / 4.2) * 100).toFixed(1)}%`;
+        setMeterScale(el.meterManifold, 'meterManifold', S.boostP / 4.2);
 
         setTxt(el.numTemp, S.temp.toFixed(1));
         const isCold = S.temp < -10 || S.cooling;
         el.statTemp.classList.toggle('cryo-warn', isCold);
         el.meterTemp.classList.toggle('cryo-bar', isCold);
-        el.meterTemp.style.width = `${Math.max(6, Math.min(100, ((S.temp + 25) / 55) * 100)).toFixed(1)}%`;
+        setMeterScale(el.meterTemp, 'meterTemp', Math.max(0.06, (S.temp + 25) / 55));
+
+        if (uiCache.lastScopeBoost !== S.boosting || uiCache.lastScopeTarget !== S.target) {
+          uiCache.lastScopeBoost = S.boosting;
+          uiCache.lastScopeTarget = S.target;
+          S.historyDirty = true;
+        }
       }
 
-      /* 示波器 (兼容缩放舞台物理分辨率) */
+      /* 示波器 (兼容缩放舞台物理分辨率 + 按需重绘) */
       const scopeCtx = el.scope.getContext('2d');
       const scopeSize = { w: 172, h: 36 };
 
       function resizeScope() {
         const cssW = el.scope.clientWidth || 172;
         const cssH = el.scope.clientHeight || 36;
-        const effDpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(0.75, S.stageScale));
+        const effDpr = Math.min(1.5, (window.devicePixelRatio || 1) * Math.max(0.75, S.stageScale));
         scopeSize.w = cssW;
         scopeSize.h = cssH;
         el.scope.width = Math.round(cssW * effDpr);
         el.scope.height = Math.round(cssH * effDpr);
         scopeCtx.setTransform(effDpr, 0, 0, effDpr, 0, 0);
+        S.historyDirty = true;
       }
 
       function drawScope() {
+        if (!S.historyDirty) return;
+        S.historyDirty = false;
         const { w, h } = scopeSize;
         scopeCtx.clearRect(0, 0, w, h);
         const hist = S.history;
@@ -3197,7 +3265,7 @@
 
       function resizeFx() {
         fitLandscapeStage();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         const w = window.innerWidth;
         const h = window.innerHeight;
         fxState.w = w;
@@ -3208,23 +3276,21 @@
         resizeScope();
       }
 
-      function createParticle(randomProgress) {
+      function resetParticle(p, randomProgress) {
         const angle = Math.random() * Math.PI * 2;
-        return {
-          cos: Math.cos(angle),
-          sin: Math.sin(angle),
-          dist: randomProgress ? 48 + Math.random() * Math.max(fxState.w, fxState.h) * 0.65 : 36 + Math.random() * 68,
-          speed: 95 + Math.random() * 195,
-          len: 16 + Math.random() * 46,
-          alpha: 0.14 + Math.random() * 0.34,
-          width: 0.8 + Math.random() * 1.4,
-          isHot: Math.random() < 0.58
-        };
+        p.cos = Math.cos(angle);
+        p.sin = Math.sin(angle);
+        p.dist = randomProgress ? 48 + Math.random() * Math.max(fxState.w, fxState.h) * 0.65 : 36 + Math.random() * 68;
+        p.speed = 95 + Math.random() * 195;
+        p.len = 16 + Math.random() * 46;
+        p.bright = Math.random() > 0.5;
+        p.isHot = Math.random() < 0.58;
+        return p;
       }
 
       function initParticles() {
         fxState.lines = [];
-        for (let i = 0; i < 82; i++) fxState.lines.push(createParticle(true));
+        for (let i = 0; i < 74; i++) fxState.lines.push(resetParticle({}, true));
       }
 
       function spawnShockwave() {
@@ -3261,21 +3327,36 @@
         fxState.warpMul += (targetMul - fxState.warpMul) * Math.min(1, dt * 8);
         const lenMul = 1 + (fxState.warpMul - 1) * 0.24;
 
+        const stepDist = fxState.warpMul * dt;
         for (let i = 0; i < lines.length; i++) {
           const p = lines[i];
-          p.dist += p.speed * fxState.warpMul * dt;
-          if (p.dist > maxR) {
-            lines[i] = createParticle(false);
-            continue;
-          }
-          const segLen = p.len * lenMul * (0.48 + p.dist / maxR);
+          p.dist += p.speed * stepDist;
+          if (p.dist > maxR) resetParticle(p, false);
+        }
+
+        const drawLineBucket = (wantHot, wantBright, color, alpha, lw) => {
           fxCtx.beginPath();
-          fxCtx.moveTo(cx + p.cos * p.dist, cy + p.sin * p.dist);
-          fxCtx.lineTo(cx + p.cos * (p.dist + segLen), cy + p.sin * (p.dist + segLen));
-          fxCtx.strokeStyle = (S.boosting && p.isHot) ? fxState.hotColor : fxState.neonColor;
-          fxCtx.globalAlpha = S.boosting ? Math.min(0.84, p.alpha * 1.9) : p.alpha * 0.72;
-          fxCtx.lineWidth = S.boosting ? p.width * 1.25 : p.width;
+          let any = false;
+          for (let i = 0; i < lines.length; i++) {
+            const p = lines[i];
+            const isHot = S.boosting && p.isHot;
+            if (isHot !== wantHot || (!wantHot && p.bright !== wantBright)) continue;
+            const segLen = p.len * lenMul * (0.48 + p.dist / maxR);
+            fxCtx.moveTo(cx + p.cos * p.dist, cy + p.sin * p.dist);
+            fxCtx.lineTo(cx + p.cos * (p.dist + segLen), cy + p.sin * (p.dist + segLen));
+            any = true;
+          }
+          if (!any) return;
+          fxCtx.strokeStyle = color;
+          fxCtx.globalAlpha = alpha;
+          fxCtx.lineWidth = lw;
           fxCtx.stroke();
+        };
+
+        drawLineBucket(false, false, fxState.neonColor, S.boosting ? 0.34 : 0.17, S.boosting ? 1.3 : 1.0);
+        drawLineBucket(false, true, fxState.neonColor, S.boosting ? 0.62 : 0.32, S.boosting ? 2.0 : 1.6);
+        if (S.boosting) {
+          drawLineBucket(true, false, fxState.hotColor, 0.72, 2.0);
         }
 
         for (let i = rings.length - 1; i >= 0; i--) {
@@ -3496,23 +3577,51 @@
         syncSettingsUI();
         setValidate();
 
-        addLog('NITRO-BOOST CTRL v1.4.6 座舱自检通过 · 双瓶高压管路就绪', 'ok');
+        addLog('NITRO-BOOST CTRL v1.4.7 座舱自检通过 · 双瓶高压管路就绪', 'ok');
         if (S.mode === 'real') setSpeedMode('real', true);
         else addLog(`当前信号: SIM 模拟巡航 (${CRUISE_BASE} km/h) · 固定横屏车机模式已锁定`, '');
 
         renderUI();
 
         let lastTs = performance.now();
+        let rafId = 0;
+        let lastRenderTs = 0;
+
+        function isHighAction() {
+          return S.boosting || S.arming || S.refilling || S.cooling || fxState.rings.length > 0 || fxState.plumes.length > 0 || Math.abs(S.shown - CRUISE_BASE) > 8;
+        }
+
         function loop(now) {
+          if (document.hidden) {
+            rafId = 0;
+            return;
+          }
+          const minInterval = isHighAction() ? 0 : 32;
+          if (minInterval > 0 && (now - lastRenderTs) < minInterval) {
+            rafId = requestAnimationFrame(loop);
+            return;
+          }
+          lastRenderTs = now;
           const dt = Math.min(0.1, Math.max(0.001, (now - lastTs) / 1000));
           lastTs = now;
           stepSimulation(dt, now);
           renderUI();
           drawScope();
           drawFx(dt);
-          requestAnimationFrame(loop);
+          rafId = requestAnimationFrame(loop);
         }
-        requestAnimationFrame(loop);
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          } else if (!rafId) {
+            lastTs = performance.now();
+            lastRenderTs = 0;
+            rafId = requestAnimationFrame(loop);
+          }
+        });
+
+        rafId = requestAnimationFrame(loop);
       }
 
       boot();

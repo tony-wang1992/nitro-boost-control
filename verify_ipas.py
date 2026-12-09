@@ -300,25 +300,25 @@ def verify_ipa(ipa_path: Path, expected_bundle_id: str, expected_exec: str, expe
 def main():
     dist = Path(__file__).resolve().parent / "dist"
     verify_ipa(
-        dist / "NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa",
+        dist / "NitroBoost-CTRL-v1.4.7-CarPlay-Unsigned.ipa",
         "com.antigravity.nitroboost.ctrl",
         "NitroBoostCtrl",
         expect_carplay=True,
     )
     verify_ipa(
-        dist / "NitroApex-OS-v2.0-CarPlay-Unsigned.ipa",
+        dist / "NitroApex-OS-v2.0.7-CarPlay-Unsigned.ipa",
         "com.antigravity.nitroapex.os",
         "NitroApexOS",
         expect_carplay=True,
     )
     verify_ipa(
-        dist / "NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa",
+        dist / "NitroBoost-CTRL-v1.4.7-NoCarPlay-Unsigned.ipa",
         "com.antigravity.nitroboost.ctrl.nocp",
         "NitroBoostCtrl",
         expect_carplay=False,
     )
     verify_ipa(
-        dist / "NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa",
+        dist / "NitroApex-OS-v2.0.7-NoCarPlay-Unsigned.ipa",
         "com.antigravity.nitroapex.os.nocp",
         "NitroApexOS",
         expect_carplay=False,

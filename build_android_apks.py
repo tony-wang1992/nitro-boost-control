@@ -948,28 +948,34 @@ def main():
 
     priv, cert, key_path, cert_path = get_or_create_signing_key(out)
 
-    apk_v1 = out / "NitroBoost-CTRL-v1.4-GS8.apk"
+    for old_apk in out.glob("*.apk"):
+        old_apk.unlink()
+
+    ver_v1, code_v1 = "1.4.7", 147
+    ver_v2, code_v2 = "2.0.7", 207
+
+    apk_v1 = out / f"NitroBoost-CTRL-v{ver_v1}-GS8.apk"
     print(f"[2/3] Building & v1+v2 signing -> {apk_v1.name}...")
     build_signed_apk(
         out_apk=apk_v1,
         pkg_name="com.antigravity.nitroboost.gs8",
         app_name="氮气控制台",
-        ver_code=146,
-        ver_name="1.4.6",
+        ver_code=code_v1,
+        ver_name=ver_v1,
         html_path=root / "index.html",
         icon_variant="v1",
         dex_bytes=dex_bytes,
         priv_key=priv, cert=cert, key_path=key_path, cert_path=cert_path,
     )
 
-    apk_v2 = out / "NitroApex-OS-v2.0-GS8.apk"
+    apk_v2 = out / f"NitroApex-OS-v{ver_v2}-GS8.apk"
     print(f"[3/3] Building & v1+v2 signing -> {apk_v2.name}...")
     build_signed_apk(
         out_apk=apk_v2,
         pkg_name="com.antigravity.nitroapex.gs8",
         app_name="APEX氮气座舱",
-        ver_code=206,
-        ver_name="2.0.6",
+        ver_code=code_v2,
+        ver_name=ver_v2,
         html_path=root / "nitro-apex-cockpit.html",
         icon_variant="v2",
         dex_bytes=dex_bytes,

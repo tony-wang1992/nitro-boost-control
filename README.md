@@ -5,7 +5,7 @@
 **零 Xcode · 零 Android Studio · 纯 Python 手写编译器打造的跨平台车载全息氮气加速座舱**
 
 [![Live Showcase](https://img.shields.io/badge/🌐_项目介绍页-GitHub_Pages-00e5ff?style=for-the-badge)](https://tony-wang1992.github.io/nitro-boost-control/)
-[![Release](https://img.shields.io/badge/📦_成品下载-v2.0.6-ff5526?style=for-the-badge)](https://github.com/tony-wang1992/nitro-boost-control/releases/latest)
+[![Release](https://img.shields.io/badge/📦_成品下载-v2.0.7-ff5526?style=for-the-badge)](https://github.com/tony-wang1992/nitro-boost-control/releases/latest)
 [![iOS CarPlay](https://img.shields.io/badge/iOS_14--18+-CarPlay_%7C_TrollStore_%7C_JB-00ffb2?style=for-the-badge&logo=apple&logoColor=white)](#ios-安装指南)
 [![Android APK](https://img.shields.io/badge/Android_7--15-GS8_车机_%7C_v1+v2_签名-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#android-安装指南)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffc233?style=for-the-badge)](LICENSE)
@@ -48,31 +48,31 @@
 
 | 文件名 | 版本 | 包名 | 适用设备 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0-GS8.apk`](dist/android/NitroApex-OS-v2.0-GS8.apk) | v2.0.6 | `com.antigravity.nitroapex.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
-| [`NitroBoost-CTRL-v1.4-GS8.apk`](dist/android/NitroBoost-CTRL-v1.4-GS8.apk) | v1.4.6 | `com.antigravity.nitroboost.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
+| [`NitroApex-OS-v2.0.7-GS8.apk`](dist/android/NitroApex-OS-v2.0.7-GS8.apk) | v2.0.7 | `com.antigravity.nitroapex.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
+| [`NitroBoost-CTRL-v1.4.7-GS8.apk`](dist/android/NitroBoost-CTRL-v1.4.7-GS8.apk) | v1.4.7 | `com.antigravity.nitroboost.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
 
 ### 📱 iOS 非越狱设备无 CarPlay 标准自签版（推荐免费 Apple ID / 普通证书自签）
 
 | 文件名 | 版本 | Bundle ID | 说明 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa) | v2.0.6 | `com.antigravity.nitroapex.os.nocp` | 纯净无 CarPlay 场景与框架依赖，专为非越狱 iPhone/iPad 自签优化 |
-| [`NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa) | v1.4.6 | `com.antigravity.nitroboost.ctrl.nocp` | 移除 CarPlay 场景声明与后台定位要求，支持 AltStore / Sideloadly / 爱思助手 / ESign |
+| [`NitroApex-OS-v2.0.7-NoCarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0.7-NoCarPlay-Unsigned.ipa) | v2.0.7 | `com.antigravity.nitroapex.os.nocp` | 纯净无 CarPlay 场景与框架依赖，专为非越狱 iPhone/iPad 自签优化 |
+| [`NitroBoost-CTRL-v1.4.7-NoCarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4.7-NoCarPlay-Unsigned.ipa) | v1.4.7 | `com.antigravity.nitroboost.ctrl.nocp` | 移除 CarPlay 场景声明与后台定位要求，支持 AltStore / Sideloadly / 爱思助手 / ESign |
 
 ### 🍎 iOS CarPlay 未签名版（适合具备 CarPlay 权限证书自签）
 
 | 文件名 | 版本 | Bundle ID | 说明 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0-CarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0-CarPlay-Unsigned.ipa) | v2.0.6 | `com.antigravity.nitroapex.os` | 预留 `0x8000` `__LINKEDIT` 防止自签闪退，含完整 CarPlay 场景 |
-| [`NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa) | v1.4.6 | `com.antigravity.nitroboost.ctrl` | 兼容 iOS 14–18+，已修复 `UISceneDelegate` 协议校验 |
+| [`NitroApex-OS-v2.0.7-CarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0.7-CarPlay-Unsigned.ipa) | v2.0.7 | `com.antigravity.nitroapex.os` | 预留 `0x8000` `__LINKEDIT` 防止自签闪退，含完整 CarPlay 场景 |
+| [`NitroBoost-CTRL-v1.4.7-CarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4.7-CarPlay-Unsigned.ipa) | v1.4.7 | `com.antigravity.nitroboost.ctrl` | 兼容 iOS 14–18+，已修复 `UISceneDelegate` 协议校验 |
 
 ### 🔓 iOS 巨魔商店（TrollStore）与越狱版（内置 XML + DER 双格式 CarPlay 权限签名）
 
 | 文件名 | 适用环境 |
 | :--- | :--- |
-| [`NitroApex-OS-v2.0-iPhoneX-TrollStore.tipa`](dist/jailbreak/NitroApex-OS-v2.0-iPhoneX-TrollStore.tipa) / [`NitroBoost-CTRL-v1.4-iPhoneX-TrollStore.tipa`](dist/jailbreak/NitroBoost-CTRL-v1.4-iPhoneX-TrollStore.tipa) | **TrollStore 巨魔商店** 直接安装（永久有效） |
-| [`NitroApex-OS-v2.0-iPhoneX-JB.ipa`](dist/jailbreak/NitroApex-OS-v2.0-iPhoneX-JB.ipa) / [`NitroBoost-CTRL-v1.4-iPhoneX-JB.ipa`](dist/jailbreak/NitroBoost-CTRL-v1.4-iPhoneX-JB.ipa) | 越狱设备（AppSync Unified / Filza 安装） |
-| [`NitroApex-OS-v2.0-iPhoneX-JB-rootless.deb`](dist/jailbreak/NitroApex-OS-v2.0-iPhoneX-JB-rootless.deb) / [`NitroBoost-CTRL-v1.4-iPhoneX-JB-rootless.deb`](dist/jailbreak/NitroBoost-CTRL-v1.4-iPhoneX-JB-rootless.deb) | **Rootless 无根越狱**（Dopamine / palera1n rootless） |
-| [`NitroApex-OS-v2.0-iPhoneX-JB-rootful.deb`](dist/jailbreak/NitroApex-OS-v2.0-iPhoneX-JB-rootful.deb) / [`NitroBoost-CTRL-v1.4-iPhoneX-JB-rootful.deb`](dist/jailbreak/NitroBoost-CTRL-v1.4-iPhoneX-JB-rootful.deb) | **Rootful 有根越狱**（checkra1n / unc0ver / Taurine） |
+| [`NitroApex-OS-v2.0.7-iPhoneX-TrollStore.tipa`](dist/jailbreak/NitroApex-OS-v2.0.7-iPhoneX-TrollStore.tipa) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa) | **TrollStore 巨魔商店** 直接安装（永久有效） |
+| [`NitroApex-OS-v2.0.7-iPhoneX-JB.ipa`](dist/jailbreak/NitroApex-OS-v2.0.7-iPhoneX-JB.ipa) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa) | 越狱设备（AppSync Unified / Filza 安装） |
+| [`NitroApex-OS-v2.0.7-iPhoneX-JB-rootless.deb`](dist/jailbreak/NitroApex-OS-v2.0.7-iPhoneX-JB-rootless.deb) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb) | **Rootless 无根越狱**（Dopamine / palera1n rootless） |
+| [`NitroApex-OS-v2.0.7-iPhoneX-JB-rootful.deb`](dist/jailbreak/NitroApex-OS-v2.0.7-iPhoneX-JB-rootful.deb) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb) | **Rootful 有根越狱**（checkra1n / unc0ver / Taurine） |
 
 ---
 
@@ -158,10 +158,10 @@ python verify_apks.py
 
 ### Android 安装指南
 
-1. **车机 U 盘安装（传祺二代 GS8 ADiGO 等）**：将 `NitroApex-OS-v2.0-GS8.apk` 拷贝至 FAT32 格式 U 盘，插入车机 USB 接口，通过车机文件管理器点击安装。
+1. **车机 U 盘安装（传祺二代 GS8 ADiGO 等）**：将 `NitroApex-OS-v2.0.7-GS8.apk` 拷贝至 FAT32 格式 U 盘，插入车机 USB 接口，通过车机文件管理器点击安装。
 2. **ADB 命令行安装**：
    ```bash
-   adb install -r dist/android/NitroApex-OS-v2.0-GS8.apk
+   adb install -r dist/android/NitroApex-OS-v2.0.7-GS8.apk
    ```
 3. 首次启动请允许定位权限以启用实时 GPS 车速联动。
 
@@ -175,6 +175,15 @@ python verify_apks.py
 ---
 
 ## 📝 更新日志
+
+### v2.0.7 / v1.4.7（2026-12-09）
+
+**更新原因：**
+在 **iPhone X（A11 + 3x 屏幕 + WKWebView）** 长时间运行测试中，机身发热量偏高。经定位主要源于 60fps 每帧重建 SVG 弧线路径 + `drop-shadow` 离屏模糊、`2.5x` 高分辨率全屏背景 Canvas 逐粒子独立 `stroke()`、气瓶 `background-position` 动画持续触发主线程 Repaint、以及每帧无差别 DOM/Layout 写入与 AudioContext 常驻。
+
+**更新内容：**
+- **无损降温渲染管线重构**：SVG 双环改用预建弧线 + `stroke-dashoffset` 与零滤镜光晕弧；全屏背景 Canvas 降采样至 `1.25x` 并合批绘制（单帧 Draw Call 从 110+ 降至 ~10）；示波器按需重绘；气泡与进度条全面迁移至纯 GPU `translate3d` / `scaleX`；加入全量 DOM 脏检查、60/30fps 智能自适应帧率、后台暂停与 WebAudio 空闲自动休眠。
+- **全平台成品包完整版本号命名与升版**：APEX 座舱统一升级至 **v2.0.7（build 207）**，CTRL 控制台统一升级至 **v1.4.7（build 147）**，全部 14 个安装包文件名同步采用完整版本号（`v2.0.7` / `v1.4.7`）命名并通过校验。
 
 ### v2.0.6 / v1.4.6（2026-12-09）
 

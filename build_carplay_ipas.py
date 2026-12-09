@@ -1809,46 +1809,52 @@ def main():
     macho_nocp = build_ios_arm64_binary(enable_carplay=False)
     print(f"      NoCarPlay Mach-O binary size: {len(macho_nocp)} bytes (__LINKEDIT vmsize 0x8000)")
 
-    ipa_v1 = dist / "NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa"
-    print(f"[3/5] Packaging Version 1 (HUD CTRL v1.4.6 CarPlay) -> {ipa_v1.name}...")
+    for old_ipa in dist.glob("*.ipa"):
+        old_ipa.unlink()
+
+    ver_v1, build_v1 = "1.4.7", "147"
+    ver_v2, build_v2 = "2.0.7", "207"
+
+    ipa_v1 = dist / f"NitroBoost-CTRL-v{ver_v1}-CarPlay-Unsigned.ipa"
+    print(f"[3/5] Packaging Version 1 (HUD CTRL v{ver_v1} CarPlay) -> {ipa_v1.name}...")
     package_unsigned_ipa(
         ipa_out_path=ipa_v1,
         exec_name="NitroBoostCtrl",
         bundle_id="com.antigravity.nitroboost.ctrl",
         display_name="氮气控制台",
-        ver_str="1.4.6",
-        build_num="146",
+        ver_str=ver_v1,
+        build_num=build_v1,
         html_source_path=root / "index.html",
         icon_variant="v1",
         macho_bytes=macho_bin,
         enable_carplay=True,
     )
 
-    ipa_v2 = dist / "NitroApex-OS-v2.0-CarPlay-Unsigned.ipa"
-    print(f"[4/5] Packaging Version 2 (APEX-OS v2.0.6 CarPlay)  -> {ipa_v2.name}...")
+    ipa_v2 = dist / f"NitroApex-OS-v{ver_v2}-CarPlay-Unsigned.ipa"
+    print(f"[4/5] Packaging Version 2 (APEX-OS v{ver_v2} CarPlay)  -> {ipa_v2.name}...")
     package_unsigned_ipa(
         ipa_out_path=ipa_v2,
         exec_name="NitroApexOS",
         bundle_id="com.antigravity.nitroapex.os",
         display_name="APEX氮气座舱",
-        ver_str="2.0.6",
-        build_num="206",
+        ver_str=ver_v2,
+        build_num=build_v2,
         html_source_path=root / "nitro-apex-cockpit.html",
         icon_variant="v2",
         macho_bytes=macho_bin,
         enable_carplay=True,
     )
 
-    ipa_v1_nocp = dist / "NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa"
-    ipa_v2_nocp = dist / "NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa"
+    ipa_v1_nocp = dist / f"NitroBoost-CTRL-v{ver_v1}-NoCarPlay-Unsigned.ipa"
+    ipa_v2_nocp = dist / f"NitroApex-OS-v{ver_v2}-NoCarPlay-Unsigned.ipa"
     print(f"[5/5] Packaging Non-Jailbroken Standard IPAs (NoCarPlay) -> {ipa_v1_nocp.name}, {ipa_v2_nocp.name}...")
     package_unsigned_ipa(
         ipa_out_path=ipa_v1_nocp,
         exec_name="NitroBoostCtrl",
         bundle_id="com.antigravity.nitroboost.ctrl.nocp",
         display_name="氮气控制台",
-        ver_str="1.4.6",
-        build_num="146",
+        ver_str=ver_v1,
+        build_num=build_v1,
         html_source_path=root / "index.html",
         icon_variant="v1",
         macho_bytes=macho_nocp,
@@ -1859,8 +1865,8 @@ def main():
         exec_name="NitroApexOS",
         bundle_id="com.antigravity.nitroapex.os.nocp",
         display_name="APEX氮气座舱",
-        ver_str="2.0.6",
-        build_num="206",
+        ver_str=ver_v2,
+        build_num=build_v2,
         html_source_path=root / "nitro-apex-cockpit.html",
         icon_variant="v2",
         macho_bytes=macho_nocp,
