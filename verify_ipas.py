@@ -239,7 +239,7 @@ def verify_macho_arm64(bin_data: bytes) -> dict:
     }
 
 
-def verify_ipa(ipa_path: Path, expected_bundle_id: str, expected_exec: str):
+def verify_ipa(ipa_path: Path, expected_bundle_id: str, expected_exec: str, expect_carplay: bool = True):
     print(f"=== Verifying {ipa_path.name} ===")
     assert ipa_path.exists(), f"Missing {ipa_path}"
     with zipfile.ZipFile(ipa_path, "r") as zf:
@@ -263,11 +263,15 @@ def verify_ipa(ipa_path: Path, expected_bundle_id: str, expected_exec: str):
         assert info["CFBundleExecutable"] == expected_exec
         scenes = info["UIApplicationSceneManifest"]["UISceneConfigurations"]
         assert "UIWindowSceneSessionRoleApplication" in scenes
-        assert "CPTemplateApplicationSceneSessionRoleApplication" in scenes
         assert "UIWindowSceneSessionRoleExternalDisplayNonInteractive" in scenes
-        cp_cfg = scenes["CPTemplateApplicationSceneSessionRoleApplication"][0]
-        assert cp_cfg["UISceneClassName"] == "CPTemplateApplicationScene"
-        assert cp_cfg["UISceneDelegateClassName"] == "NitroCarPlaySceneDelegate"
+        if expect_carplay:
+            assert "CPTemplateApplicationSceneSessionRoleApplication" in scenes
+            cp_cfg = scenes["CPTemplateApplicationSceneSessionRoleApplication"][0]
+            assert cp_cfg["UISceneClassName"] == "CPTemplateApplicationScene"
+            assert cp_cfg["UISceneDelegateClassName"] == "NitroCarPlaySceneDelegate"
+        else:
+            assert "CPTemplateApplicationSceneSessionRoleApplication" not in scenes
+            assert "MKDirectionsApplicationSupportedModes" not in info
 
         # Check embedded HTML & CarPlay hooks
         html = zf.read(f"{app_prefix}index.html").decode("utf-8")
@@ -281,10 +285,15 @@ def verify_ipa(ipa_path: Path, expected_bundle_id: str, expected_exec: str):
 
         # Check Mach-O ARM64 binary
         m_stats = verify_macho_arm64(zf.read(exec_entry))
+        has_cp_dylib = any("CarPlay.framework" in d for d in m_stats["dylibs"])
+        assert has_cp_dylib == expect_carplay, f"CarPlay dylib linkage mismatch: {has_cp_dylib} != {expect_carplay}"
         print(f"  [OK] Bundle ID      : {expected_bundle_id}")
         print(f"  [OK] UNIX Perms     : 0755 on {exec_entry}")
         print(f"  [OK] Mach-O ARM64   : {m_stats['text_insns']} instructions, {m_stats['stubs']} PLT stubs, headerpad={m_stats['headerpad']}B")
-        print(f"  [OK] CarPlay Scenes : Phone + CPTemplateApplicationScene + ExternalDisplay")
+        if expect_carplay:
+            print(f"  [OK] CarPlay Scenes : Phone + CPTemplateApplicationScene + ExternalDisplay")
+        else:
+            print(f"  [OK] Standard Scenes: Phone + ExternalDisplay (NoCarPlay clean self-sign)")
         print(f"  [OK] Retina Icons   : 120x120, 152x152, 180x180 PNG CRC & zlib verified")
 
 
@@ -294,11 +303,25 @@ def main():
         dist / "NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa",
         "com.antigravity.nitroboost.ctrl",
         "NitroBoostCtrl",
+        expect_carplay=True,
     )
     verify_ipa(
         dist / "NitroApex-OS-v2.0-CarPlay-Unsigned.ipa",
         "com.antigravity.nitroapex.os",
         "NitroApexOS",
+        expect_carplay=True,
+    )
+    verify_ipa(
+        dist / "NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa",
+        "com.antigravity.nitroboost.ctrl.nocp",
+        "NitroBoostCtrl",
+        expect_carplay=False,
+    )
+    verify_ipa(
+        dist / "NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa",
+        "com.antigravity.nitroapex.os.nocp",
+        "NitroApexOS",
+        expect_carplay=False,
     )
     print("\nALL CHECKS PASSED 100%!")
 

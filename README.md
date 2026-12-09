@@ -5,7 +5,7 @@
 **零 Xcode · 零 Android Studio · 纯 Python 手写编译器打造的跨平台车载全息氮气加速座舱**
 
 [![Live Showcase](https://img.shields.io/badge/🌐_项目介绍页-GitHub_Pages-00e5ff?style=for-the-badge)](https://tony-wang1992.github.io/nitro-boost-control/)
-[![Release](https://img.shields.io/badge/📦_成品下载-v2.0.5-ff5526?style=for-the-badge)](https://github.com/tony-wang1992/nitro-boost-control/releases/latest)
+[![Release](https://img.shields.io/badge/📦_成品下载-v2.0.6-ff5526?style=for-the-badge)](https://github.com/tony-wang1992/nitro-boost-control/releases/latest)
 [![iOS CarPlay](https://img.shields.io/badge/iOS_14--18+-CarPlay_%7C_TrollStore_%7C_JB-00ffb2?style=for-the-badge&logo=apple&logoColor=white)](#ios-安装指南)
 [![Android APK](https://img.shields.io/badge/Android_7--15-GS8_车机_%7C_v1+v2_签名-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#android-安装指南)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffc233?style=for-the-badge)](LICENSE)
@@ -48,15 +48,22 @@
 
 | 文件名 | 版本 | 包名 | 适用设备 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0-GS8.apk`](dist/android/NitroApex-OS-v2.0-GS8.apk) | v2.0.5 | `com.antigravity.nitroapex.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
-| [`NitroBoost-CTRL-v1.4-GS8.apk`](dist/android/NitroBoost-CTRL-v1.4-GS8.apk) | v1.4.5 | `com.antigravity.nitroboost.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
+| [`NitroApex-OS-v2.0-GS8.apk`](dist/android/NitroApex-OS-v2.0-GS8.apk) | v2.0.6 | `com.antigravity.nitroapex.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
+| [`NitroBoost-CTRL-v1.4-GS8.apk`](dist/android/NitroBoost-CTRL-v1.4-GS8.apk) | v1.4.6 | `com.antigravity.nitroboost.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
 
-### 🍎 iOS CarPlay 未签名版（适合 ESign / Feather / Sideloadly / AltStore / 爱思助手自签）
+### 📱 iOS 非越狱设备无 CarPlay 标准自签版（推荐免费 Apple ID / 普通证书自签）
 
 | 文件名 | 版本 | Bundle ID | 说明 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0-CarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0-CarPlay-Unsigned.ipa) | v2.0.5 | `com.antigravity.nitroapex.os` | 预留 `0x8000` `__LINKEDIT` 防止自签闪退 |
-| [`NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa) | v1.4.5 | `com.antigravity.nitroboost.ctrl` | 兼容 iOS 14–18+ 自签工具 |
+| [`NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa) | v2.0.6 | `com.antigravity.nitroapex.os.nocp` | 纯净无 CarPlay 场景与框架依赖，专为非越狱 iPhone/iPad 自签优化 |
+| [`NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa) | v1.4.6 | `com.antigravity.nitroboost.ctrl.nocp` | 移除 CarPlay 场景声明与后台定位要求，支持 AltStore / Sideloadly / 爱思助手 / ESign |
+
+### 🍎 iOS CarPlay 未签名版（适合具备 CarPlay 权限证书自签）
+
+| 文件名 | 版本 | Bundle ID | 说明 |
+| :--- | :--- | :--- | :--- |
+| [`NitroApex-OS-v2.0-CarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0-CarPlay-Unsigned.ipa) | v2.0.6 | `com.antigravity.nitroapex.os` | 预留 `0x8000` `__LINKEDIT` 防止自签闪退，含完整 CarPlay 场景 |
+| [`NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa) | v1.4.6 | `com.antigravity.nitroboost.ctrl` | 兼容 iOS 14–18+，已修复 `UISceneDelegate` 协议校验 |
 
 ### 🔓 iOS 巨魔商店（TrollStore）与越狱版（内置 XML + DER 双格式 CarPlay 权限签名）
 
@@ -160,13 +167,27 @@ python verify_apks.py
 
 ### iOS 安装指南
 
-- **非越狱设备（自签）**：下载 `dist/*-CarPlay-Unsigned.ipa`，使用 **ESign / Feather / Sideloadly / AltStore / 爱思助手** 导入个人或企业证书签名安装。
+- **非越狱设备（无 CarPlay，推荐）**：下载 `dist/*-NoCarPlay-Unsigned.ipa`，使用 **AltStore / Sideloadly / 爱思助手 / ESign / Feather** 导入免费个人 Apple ID 或普通证书直接签名安装，无 CarPlay 权限与场景干扰。
+- **非越狱设备（含 CarPlay 证书自签）**：如拥有含 CarPlay 权限的开发者证书，可下载 `dist/*-CarPlay-Unsigned.ipa` 签名安装。
 - **TrollStore 巨魔商店**：直接下载 `dist/jailbreak/*-TrollStore.tipa`，分享至 TrollStore 即可永久安装并自动激活 `com.apple.developer.carplay-maps` 权限。
 - **越狱设备**：根据越狱类型（Rootless 或 Rootful）下载对应 `.deb`，使用 **Sileo / Zebra / Filza** 安装并注销桌面（Respring）。
 
 ---
 
 ## 📝 更新日志
+
+### v2.0.6 / v1.4.6（2026-12-09）
+
+**更新原因：**
+1. 在 **iPhone X（iOS 16.7.15）** 连接 CarPlay 实机测试中，未连接 CarPlay 时 App 打开正常，一旦连接 CarPlay 立即闪退。通过实机崩溃日志与运行时探针定位到 `-[CPTemplateApplicationScene initWithSession:connectionOptions:]` → `-[UIScene initWithSession:connectionOptions:]`（`UIScene.m:386`）触发 `SIGABRT` 断言：
+   `representation's delegateClass must conform to UISceneDelegate protocol`。
+   根因在于 `CarPlay.framework` 自身未实现 `CPTemplateApplicationSceneDelegate`，运行时 `objc_getProtocol("CPTemplateApplicationSceneDelegate")` 返回 `NULL`，导致 `NitroCarPlaySceneDelegate` 跳过协议注册而缺失 `UISceneDelegate` 遵循声明。
+2. 普通**非越狱设备**使用免费 Apple ID 或常规证书自签时无法签发 CarPlay 权限，需要一套剔除 CarPlay 场景声明与框架依赖的纯净标准版本，避免自签工具校验受阻或连接车机时产生无权限场景冲突。
+
+**更新内容：**
+- **彻底修复 CarPlay 连接闪退**：在 `build_carplay_ipas.py` 中为 `NitroCarPlaySceneDelegate`（以及 `NitroPhoneSceneDelegate`、`NitroExternalSceneDelegate`）显式绑定运行时常驻的 `UISceneDelegate` 协议，经 iPhone X + CarPlay 实机验证完美启动运行。
+- **新增非越狱设备无 CarPlay 标准自签版**：新增 `NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa` 与 `NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa`，移除 `CarPlay.framework` 弱链接、`CPTemplateApplicationSceneSessionRoleApplication` 场景配置与 `MKDirectionsApplicationSupportedModes`，专为非越狱 iPhone/iPad 自签优化。
+- **全平台版本号同步与 App 内标注**：APEX 座舱统一升级至 **v2.0.6（build 206）**，CTRL 控制台统一升级至 **v1.4.6（build 146）**，同步更新 HTML 界面顶部标题、ECU 启动日志、iOS `Info.plist`、越狱 `.deb`/`.tipa`、Android `.apk` 及在线演示页（`dist/` 共 14 个成品包全部通过校验）。
 
 ### v2.0.5 / v1.4.5（2026-12-08）
 

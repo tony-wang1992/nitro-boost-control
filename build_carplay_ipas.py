@@ -225,7 +225,7 @@ def encode_stub(stub_va: int, got_slot_va: int) -> bytes:
     return struct.pack("<3I", adrp, ldr, br)
 
 
-def build_ios_arm64_binary() -> bytes:
+def build_ios_arm64_binary(enable_carplay: bool = True) -> bytes:
     TEXT_BASE = 0x100000000
     TEXT_SIZE = 0x4000
     DATA_BASE = 0x100004000
@@ -1163,10 +1163,11 @@ def build_ios_arm64_binary() -> bytes:
     asm.mov_reg(19, 0)
     asm.mov_reg(20, 1)
 
-    # Dynamically dlopen CarPlay.framework (RTLD_LAZY = 1) if available on device
-    asm.adr_va(0, cstr_va("/System/Library/Frameworks/CarPlay.framework/CarPlay"))
-    asm.movz(1, 1)
-    asm.bl_va(S_DLOPEN)
+    if enable_carplay:
+        # Dynamically dlopen CarPlay.framework (RTLD_LAZY = 1) if available on device
+        asm.adr_va(0, cstr_va("/System/Library/Frameworks/CarPlay.framework/CarPlay"))
+        asm.movz(1, 1)
+        asm.bl_va(S_DLOPEN)
 
     # Resolve all system Objective-C classes dynamically via objc_getClass (immune to sub-framework splits)
     for cn in SYS_CLASSES:
@@ -1259,20 +1260,21 @@ def build_ios_arm64_binary() -> bytes:
         ("window", "m_get_phone_win", "@@:"),
         ("setWindow", "m_set_phone_win", "v@:@"),
     ])
-    build_class("NitroPhoneSceneDelegate", "UIResponder", ["UIWindowSceneDelegate"], [
+    build_class("NitroPhoneSceneDelegate", "UIResponder", ["UISceneDelegate", "UIWindowSceneDelegate"], [
         ("scene_willConnect", "m_phone_sceneConnect", "v@:@@@"),
         ("window", "m_get_phone_win", "@@:"),
         ("setWindow", "m_set_phone_win", "v@:@"),
     ])
-    build_class("NitroExternalSceneDelegate", "UIResponder", ["UIWindowSceneDelegate"], [
+    build_class("NitroExternalSceneDelegate", "UIResponder", ["UISceneDelegate", "UIWindowSceneDelegate"], [
         ("scene_willConnect", "m_ext_sceneConnect", "v@:@@@"),
         ("window", "m_get_ext_win", "@@:"),
         ("setWindow", "m_set_ext_win", "v@:@"),
     ])
-    build_class("NitroCarPlaySceneDelegate", "UIResponder", ["CPTemplateApplicationSceneDelegate"], [
-        ("cp_didConnect_toWin", "m_cp_connect_win", "v@:@@@"),
-        ("cp_didConnect", "m_cp_connect_2arg", "v@:@@"),
-    ])
+    if enable_carplay:
+        build_class("NitroCarPlaySceneDelegate", "UIResponder", ["UISceneDelegate", "CPTemplateApplicationSceneDelegate"], [
+            ("cp_didConnect_toWin", "m_cp_connect_win", "v@:@@@"),
+            ("cp_didConnect", "m_cp_connect_2arg", "v@:@@"),
+        ])
 
     # Create singleton NitroSyncHandler
     asm.ldr_va(0, var_addrs["cls_NitroSyncHandler"])
@@ -1510,13 +1512,14 @@ def build_ios_arm64_binary() -> bytes:
             raw_p.ljust(csize - 24, b"\x00")
         )
 
-    # LC_LOAD_WEAK_DYLIB (0x80000018) for CarPlay.framework so dyld & CarKit see direct CarPlay linkage
-    cp_dylib = b"/System/Library/Frameworks/CarPlay.framework/CarPlay\x00"
-    cp_csize = align_up(24 + len(cp_dylib), 8)
-    cmds.append(
-        struct.pack("<IIIIII", 0x80000018, cp_csize, 24, 2, 0x00010000, 0x00010000) +
-        cp_dylib.ljust(cp_csize - 24, b"\x00")
-    )
+    if enable_carplay:
+        # LC_LOAD_WEAK_DYLIB (0x80000018) for CarPlay.framework so dyld & CarKit see direct CarPlay linkage
+        cp_dylib = b"/System/Library/Frameworks/CarPlay.framework/CarPlay\x00"
+        cp_csize = align_up(24 + len(cp_dylib), 8)
+        cmds.append(
+            struct.pack("<IIIIII", 0x80000018, cp_csize, 24, 2, 0x00010000, 0x00010000) +
+            cp_dylib.ljust(cp_csize - 24, b"\x00")
+        )
 
     # LC_RPATH (@executable_path/Frameworks) for Sideloadly / ESign / Feather dylib injection compatibility
     rpath_str = b"@executable_path/Frameworks\x00"
@@ -1645,7 +1648,39 @@ def render_app_icon(size: int, variant: str) -> bytes:
     return make_png(size, size, bytes(buf))
 
 
-def build_info_plist(exec_name: str, bundle_id: str, display_name: str, ver_str: str, build_num: str) -> bytes:
+def build_info_plist(
+    exec_name: str,
+    bundle_id: str,
+    display_name: str,
+    ver_str: str,
+    build_num: str,
+    enable_carplay: bool = True,
+) -> bytes:
+    scene_configs = {
+        "UIWindowSceneSessionRoleApplication": [
+            {
+                "UISceneClassName": "UIWindowScene",
+                "UISceneConfigurationName": "Default Configuration",
+                "UISceneDelegateClassName": "NitroPhoneSceneDelegate",
+            }
+        ],
+        "UIWindowSceneSessionRoleExternalDisplayNonInteractive": [
+            {
+                "UISceneClassName": "UIWindowScene",
+                "UISceneConfigurationName": "External Car Display Configuration",
+                "UISceneDelegateClassName": "NitroExternalSceneDelegate",
+            }
+        ],
+    }
+    if enable_carplay:
+        scene_configs["CPTemplateApplicationSceneSessionRoleApplication"] = [
+            {
+                "UISceneClassName": "CPTemplateApplicationScene",
+                "UISceneConfigurationName": "CarPlay Head-Unit Configuration",
+                "UISceneDelegateClassName": "NitroCarPlaySceneDelegate",
+            }
+        ]
+
     info = {
         "CFBundleDevelopmentRegion": "zh_CN",
         "CFBundleDisplayName": display_name,
@@ -1677,15 +1712,12 @@ def build_info_plist(exec_name: str, bundle_id: str, display_name: str, ver_str:
             "UIInterfaceOrientationLandscapeRight",
             "UIInterfaceOrientationLandscapeLeft",
         ],
-        "NSLocationWhenInUseUsageDescription": "用于实时读取车辆 GPS 地面车速并在氮气加速 HUD 与 CarPlay 车机大屏显示。",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "用于在 CarPlay 车载导航场景下持续读取实时 GPS 车速与行驶状态。",
-        "UIBackgroundModes": [
-            "location",
-            "audio",
-        ],
-        "MKDirectionsApplicationSupportedModes": [
-            "MKDirectionsModeCar",
-        ],
+        "NSLocationWhenInUseUsageDescription": (
+            "用于实时读取车辆 GPS 地面车速并在氮气加速 HUD 与 CarPlay 车机大屏显示。"
+            if enable_carplay
+            else "用于实时读取车辆 GPS 地面车速并在氮气加速 HUD 座舱显示。"
+        ),
+        "UIBackgroundModes": ["location", "audio"] if enable_carplay else ["audio"],
         "CFBundleIcons": {
             "CFBundlePrimaryIcon": {
                 "CFBundleIconFiles": ["AppIcon60x60"],
@@ -1700,31 +1732,14 @@ def build_info_plist(exec_name: str, bundle_id: str, display_name: str, ver_str:
         },
         "UIApplicationSceneManifest": {
             "UIApplicationSupportsMultipleScenes": True,
-            "UISceneConfigurations": {
-                "UIWindowSceneSessionRoleApplication": [
-                    {
-                        "UISceneClassName": "UIWindowScene",
-                        "UISceneConfigurationName": "Default Configuration",
-                        "UISceneDelegateClassName": "NitroPhoneSceneDelegate",
-                    }
-                ],
-                "CPTemplateApplicationSceneSessionRoleApplication": [
-                    {
-                        "UISceneClassName": "CPTemplateApplicationScene",
-                        "UISceneConfigurationName": "CarPlay Head-Unit Configuration",
-                        "UISceneDelegateClassName": "NitroCarPlaySceneDelegate",
-                    }
-                ],
-                "UIWindowSceneSessionRoleExternalDisplayNonInteractive": [
-                    {
-                        "UISceneClassName": "UIWindowScene",
-                        "UISceneConfigurationName": "External Car Display Configuration",
-                        "UISceneDelegateClassName": "NitroExternalSceneDelegate",
-                    }
-                ],
-            },
+            "UISceneConfigurations": scene_configs,
         },
     }
+    if enable_carplay:
+        info["NSLocationAlwaysAndWhenInUseUsageDescription"] = (
+            "用于在 CarPlay 车载导航场景下持续读取实时 GPS 车速与行驶状态。"
+        )
+        info["MKDirectionsApplicationSupportedModes"] = ["MKDirectionsModeCar"]
     return plistlib.dumps(info, fmt=plistlib.FMT_XML)
 
 
@@ -1755,9 +1770,12 @@ def package_unsigned_ipa(
     html_source_path: Path,
     icon_variant: str,
     macho_bytes: bytes,
+    enable_carplay: bool = True,
 ):
     html_bytes = html_source_path.read_bytes()
-    info_bytes = build_info_plist(exec_name, bundle_id, display_name, ver_str, build_num)
+    info_bytes = build_info_plist(
+        exec_name, bundle_id, display_name, ver_str, build_num, enable_carplay=enable_carplay
+    )
 
     icon_120 = render_app_icon(120, icon_variant)
     icon_152 = render_app_icon(152, icon_variant)
@@ -1783,40 +1801,74 @@ def main():
     dist = root / "dist"
     dist.mkdir(parents=True, exist_ok=True)
 
-    print("[1/3] Compiling hardened 64-bit ARM64 iOS + CarPlay Mach-O executable...")
-    macho_bin = build_ios_arm64_binary()
-    print(f"      Mach-O binary size: {len(macho_bin)} bytes (__LINKEDIT pre-sized to 0x5800 -> vmsize 0x8000)")
+    print("[1/5] Compiling hardened 64-bit ARM64 iOS + CarPlay Mach-O executable...")
+    macho_bin = build_ios_arm64_binary(enable_carplay=True)
+    print(f"      CarPlay Mach-O binary size: {len(macho_bin)} bytes (__LINKEDIT vmsize 0x8000)")
+
+    print("[2/5] Compiling non-jailbroken standard ARM64 iOS (NoCarPlay) Mach-O executable...")
+    macho_nocp = build_ios_arm64_binary(enable_carplay=False)
+    print(f"      NoCarPlay Mach-O binary size: {len(macho_nocp)} bytes (__LINKEDIT vmsize 0x8000)")
 
     ipa_v1 = dist / "NitroBoost-CTRL-v1.4-CarPlay-Unsigned.ipa"
-    print(f"[2/3] Packaging Version 1 (HUD CTRL v1.4) -> {ipa_v1.name}...")
+    print(f"[3/5] Packaging Version 1 (HUD CTRL v1.4.6 CarPlay) -> {ipa_v1.name}...")
     package_unsigned_ipa(
         ipa_out_path=ipa_v1,
         exec_name="NitroBoostCtrl",
         bundle_id="com.antigravity.nitroboost.ctrl",
         display_name="氮气控制台",
-        ver_str="1.4.5",
-        build_num="145",
+        ver_str="1.4.6",
+        build_num="146",
         html_source_path=root / "index.html",
         icon_variant="v1",
         macho_bytes=macho_bin,
+        enable_carplay=True,
     )
 
     ipa_v2 = dist / "NitroApex-OS-v2.0-CarPlay-Unsigned.ipa"
-    print(f"[3/3] Packaging Version 2 (APEX-OS v2.0)  -> {ipa_v2.name}...")
+    print(f"[4/5] Packaging Version 2 (APEX-OS v2.0.6 CarPlay)  -> {ipa_v2.name}...")
     package_unsigned_ipa(
         ipa_out_path=ipa_v2,
         exec_name="NitroApexOS",
         bundle_id="com.antigravity.nitroapex.os",
         display_name="APEX氮气座舱",
-        ver_str="2.0.5",
-        build_num="205",
+        ver_str="2.0.6",
+        build_num="206",
         html_source_path=root / "nitro-apex-cockpit.html",
         icon_variant="v2",
         macho_bytes=macho_bin,
+        enable_carplay=True,
+    )
+
+    ipa_v1_nocp = dist / "NitroBoost-CTRL-v1.4-NoCarPlay-Unsigned.ipa"
+    ipa_v2_nocp = dist / "NitroApex-OS-v2.0-NoCarPlay-Unsigned.ipa"
+    print(f"[5/5] Packaging Non-Jailbroken Standard IPAs (NoCarPlay) -> {ipa_v1_nocp.name}, {ipa_v2_nocp.name}...")
+    package_unsigned_ipa(
+        ipa_out_path=ipa_v1_nocp,
+        exec_name="NitroBoostCtrl",
+        bundle_id="com.antigravity.nitroboost.ctrl.nocp",
+        display_name="氮气控制台",
+        ver_str="1.4.6",
+        build_num="146",
+        html_source_path=root / "index.html",
+        icon_variant="v1",
+        macho_bytes=macho_nocp,
+        enable_carplay=False,
+    )
+    package_unsigned_ipa(
+        ipa_out_path=ipa_v2_nocp,
+        exec_name="NitroApexOS",
+        bundle_id="com.antigravity.nitroapex.os.nocp",
+        display_name="APEX氮气座舱",
+        ver_str="2.0.6",
+        build_num="206",
+        html_source_path=root / "nitro-apex-cockpit.html",
+        icon_variant="v2",
+        macho_bytes=macho_nocp,
+        enable_carplay=False,
     )
 
     print("DONE! Hardened IPAs generated:")
-    for p in (ipa_v1, ipa_v2):
+    for p in (ipa_v1, ipa_v2, ipa_v1_nocp, ipa_v2_nocp):
         print(f"  - {p} ({p.stat().st_size / 1024:.1f} KB)")
 
 
