@@ -952,7 +952,7 @@ def main():
         old_apk.unlink()
 
     ver_v1, code_v1 = "1.4.7", 147
-    ver_v2, code_v2 = "2.0.7", 207
+    ver_v2, code_v2 = "2.0.8", 208
 
     apk_v1 = out / f"NitroBoost-CTRL-v{ver_v1}-GS8.apk"
     print(f"[2/3] Building & v1+v2 signing -> {apk_v1.name}...")

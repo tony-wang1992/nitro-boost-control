@@ -306,7 +306,7 @@ def main():
         expect_carplay=True,
     )
     verify_ipa(
-        dist / "NitroApex-OS-v2.0.7-CarPlay-Unsigned.ipa",
+        dist / "NitroApex-OS-v2.0.8-CarPlay-Unsigned.ipa",
         "com.antigravity.nitroapex.os",
         "NitroApexOS",
         expect_carplay=True,
@@ -318,7 +318,7 @@ def main():
         expect_carplay=False,
     )
     verify_ipa(
-        dist / "NitroApex-OS-v2.0.7-NoCarPlay-Unsigned.ipa",
+        dist / "NitroApex-OS-v2.0.8-NoCarPlay-Unsigned.ipa",
         "com.antigravity.nitroapex.os.nocp",
         "NitroApexOS",
         expect_carplay=False,

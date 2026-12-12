@@ -215,7 +215,7 @@ def verify_apk(apk_path: Path, pkg: str, app_name: str):
 def main():
     out = Path(__file__).resolve().parent / "dist" / "android"
     verify_apk(out / "NitroBoost-CTRL-v1.4.7-GS8.apk", "com.antigravity.nitroboost.gs8", "氮气控制台")
-    verify_apk(out / "NitroApex-OS-v2.0.7-GS8.apk", "com.antigravity.nitroapex.gs8", "APEX氮气座舱")
+    verify_apk(out / "NitroApex-OS-v2.0.8-GS8.apk", "com.antigravity.nitroapex.gs8", "APEX氮气座舱")
     print("\nALL ANDROID APK CHECKS PASSED 100%!")
 
 

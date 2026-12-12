@@ -1813,7 +1813,7 @@ def main():
         old_ipa.unlink()
 
     ver_v1, build_v1 = "1.4.7", "147"
-    ver_v2, build_v2 = "2.0.7", "207"
+    ver_v2, build_v2 = "2.0.8", "208"
 
     ipa_v1 = dist / f"NitroBoost-CTRL-v{ver_v1}-CarPlay-Unsigned.ipa"
     print(f"[3/5] Packaging Version 1 (HUD CTRL v{ver_v1} CarPlay) -> {ipa_v1.name}...")

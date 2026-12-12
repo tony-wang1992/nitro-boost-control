@@ -463,12 +463,12 @@ def main():
             bundle="com.antigravity.nitroapex.os.jb",
             display="APEX氮气座舱",
             name_ascii="Nitro APEX Cockpit (CarPlay)",
-            desc="Nitro APEX cockpit v2.0.7 locked landscape with native CarPlay entitlement for jailbroken iPhone X",
-            ver="2.0.7",
-            build="207",
+            desc="Nitro APEX cockpit v2.0.8 adaptive head-unit UI with native CarPlay entitlement for jailbroken iPhone X",
+            ver="2.0.8",
+            build="208",
             html="nitro-apex-cockpit.html",
             icon="v2",
-            tag="NitroApex-OS-v2.0.7",
+            tag="NitroApex-OS-v2.0.8",
         ),
     ]
 

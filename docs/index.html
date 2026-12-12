@@ -446,7 +446,7 @@
           一套横跨 <strong>iOS CarPlay / TrollStore / 越狱</strong> 与 <strong>Android 车机（传祺二代 GS8 14.6" ADiGO）</strong> 的赛博氮气加速 HUD 系统。所有原生 IPA、TIPA、DEB 与已签名 APK 均由纯 Python 手写编译器直接生成。
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="demo-v2.html" target="_blank">🔥 全屏体验 APEX OS v2.0.7</a>
+          <a class="btn btn-primary" href="demo-v2.html" target="_blank">🔥 全屏体验 APEX OS v2.0.8</a>
           <a class="btn btn-hot" href="#downloads">⬇️ 下载 IPA / APK 安装包</a>
           <a class="btn btn-ghost" href="demo-v1.html" target="_blank">🚀 体验经典 CTRL v1.4.7</a>
           <a class="btn btn-ghost" href="https://github.com/tony-wang1992/nitro-boost-control" target="_blank" rel="noopener">📂 查看源代码</a>
@@ -485,7 +485,7 @@
         <div class="demo-shell">
           <div class="demo-bar">
             <div class="demo-tabs">
-              <button class="tab-btn active" onclick="switchDemo('v2', this)">🔥 APEX N₂O OS v2.0.7</button>
+              <button class="tab-btn active" onclick="switchDemo('v2', this)">🔥 APEX N₂O OS v2.0.8</button>
               <button class="tab-btn" onclick="switchDemo('v1', this)">⚡ NITRO-BOOST CTRL v1.4.7</button>
             </div>
             <a id="demoOpenBtn" class="tab-btn" href="demo-v2.html" target="_blank">↗ 新窗口全屏打开</a>
@@ -501,26 +501,26 @@
     <section id="changelog">
       <div class="container">
         <div class="section-head">
-          <div class="section-tag">RELEASE NOTES · v2.0.7 / v1.4.7</div>
-          <h2>版本更新说明（v2.0.7 / v1.4.7）</h2>
-          <p>针对 iPhone X（A11 / 3x Retina / WKWebView）完成无损画质降温重构，大幅降低 CPU/GPU 功耗与发热，并全平台采用完整版本号命名。</p>
+          <div class="section-tag">RELEASE NOTES · v2.0.8 / v1.4.7</div>
+          <h2>版本更新说明（v2.0.8 / v1.4.7）</h2>
+          <p>针对广汽传祺 GS8 等安卓车机旧版 WebView 完成全分辨率自动识别自适应 UI 重构，修复中置仪表比例失调并大幅加大氮气加速主按钮。</p>
         </div>
         <div class="arch-grid">
           <div class="arch-card">
             <div class="arch-icon">🩺</div>
-            <h3>更新原因（iPhone X 实机定位）</h3>
+            <h3>更新原因（实车车机定位）</h3>
             <p>
-              1. <strong>长时间运行机身发热偏高</strong>：在 iPhone X（A11 / 3x Retina / WKWebView）实测中，原版每帧 60 次重建 SVG 圆弧路径叠加 <code>drop-shadow</code> 离屏高斯模糊、以 <code>2.5x</code> 全屏绘制逐粒子 Canvas、气瓶 <code>background-position</code> 动画持续触发主线程 Repaint，以及 60fps 无差别 DOM/Layout 写入与 WebAudio 常驻，导致 CPU/GPU 负载偏高；<br/>
-              2. <strong>安装包完整版本识别</strong>：此前文件名仅标大版本（<code>v2.0</code> / <code>v1.4</code>），不便于区分每次小版本迭代，现统一改为完整版本号命名。
+              1. <strong>中置仪表与车速比例失调</strong>：部分车机内置旧版 Android WebView（Chromium &lt; 88）不支持 CSS <code>aspect-ratio</code>、<code>inset</code> 与 Flex <code>gap</code>，导致双环表盘高度塌缩、加速残影偏移及 <code>KM/H</code> 与 <code>RPM</code> 粘连；<br/>
+              2. <strong>氮气加速按钮偏小 &amp; 多分辨率车机适配</strong>：原主点火扳机在 14.6" 车机屏上触控面积偏小，且需自动识别 16:9 / 16:10 / 4:3 / 21:9+ 各类车机分辨率铺满显示。
             </p>
           </div>
           <div class="arch-card">
             <div class="arch-icon">🛠️</div>
             <h3>核心更新内容</h3>
             <p>
-              1. <strong>无损画质降温管线重构</strong>：双环表盘改为预建弧线 + <code>stroke-dashoffset</code> 与无滤镜光晕弧；全屏背景 Canvas 降至 <code>1.25x</code> 并合批绘制（单帧 Draw Call 从 110+ 降至 ~10）；示波器按需重绘；气泡与进度条迁移至纯 GPU <code>translate3d</code> / <code>scaleX</code>；<br/>
-              2. <strong>智能功耗控制</strong>：全量 DOM 脏检查 + 60/30fps 智能自适应帧率（喷射/交互满血 60fps，平稳巡航 30fps）+ 切后台暂停渲染 + WebAudio 空闲 2.2s 自动休眠（经 iPhone X 实机验证通过）；<br/>
-              3. <strong>完整版本号升版与全平台同步</strong>：同步升级至 <strong>APEX v2.0.7 (build 207)</strong> / <strong>CTRL v1.4.7 (build 147)</strong>，包含非越狱无 CarPlay 标准自签版在内的全部 14 个成品包均采用完整版本号命名。
+              1. <strong>中置仪表黄金比例重构</strong>：移除旧版 WebView 不兼容 CSS，实时测算中置区净空间并显式锁定表盘正圆宽高，车速、挡位与 RPM 随表盘直径等比例缩放（1920×1080 实测 <code>619×619 px</code>）；<br/>
+              2. <strong>氮气加速主按钮大幅加大</strong>：高度提升超 2.2 倍（1920×1080 实测 <code>568×220 px</code>），行车触控盲操更稳；<br/>
+              3. <strong>车机分辨率自动识别自适应</strong>：自动侦测车机分辨率与宽高比，动态分配三联屏列宽与缩放倍率，并在底部状态栏实时显示 <code>分辨率 AUTO</code> 徽章（全平台同步升版至 <strong>APEX v2.0.8</strong>）。
             </p>
           </div>
         </div>
@@ -533,7 +533,7 @@
         <div class="section-head">
           <div class="section-tag">RELEASE ARTIFACTS</div>
           <h2>成品包一键下载</h2>
-          <p>按你的设备平台选择对应安装包，全部托管于 GitHub Releases v2.0.7。</p>
+          <p>按你的设备平台选择对应安装包，全部托管于 GitHub Releases v2.0.8。</p>
         </div>
 
         <div class="dl-tabs">
@@ -548,10 +548,10 @@
           <div class="dl-card" data-cat="android">
             <div>
               <span class="badge b-and">ANDROID · v1+v2 已签名</span>
-              <h3>NitroApex-OS-v2.0.7-GS8.apk</h3>
-              <p class="dl-meta">APEX 超跑全息氮气座舱 v2.0.7<br/>包名：<code>com.antigravity.nitroapex.gs8</code><br/>适配广汽传祺二代 GS8 14.6" 车机 &amp; Android 7–15</p>
+              <h3>NitroApex-OS-v2.0.8-GS8.apk</h3>
+              <p class="dl-meta">APEX 超跑全息氮气座舱 v2.0.8<br/>包名：<code>com.antigravity.nitroapex.gs8</code><br/>适配广汽传祺二代 GS8 14.6" 车机 &amp; Android 7–15</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroApex-OS-v2.0.7-GS8.apk">⬇️ 下载 APK</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroApex-OS-v2.0.8-GS8.apk">⬇️ 下载 APK</a>
           </div>
 
           <div class="dl-card" data-cat="android">
@@ -560,17 +560,17 @@
               <h3>NitroBoost-CTRL-v1.4.7-GS8.apk</h3>
               <p class="dl-meta">经典氮气加速控制台 v1.4.7<br/>包名：<code>com.antigravity.nitroboost.gs8</code><br/>横屏沉浸全屏 + 屏幕常亮 + GPS 自动授权</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroBoost-CTRL-v1.4.7-GS8.apk">⬇️ 下载 APK</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroBoost-CTRL-v1.4.7-GS8.apk">⬇️ 下载 APK</a>
           </div>
 
           <!-- iOS Non-JB NoCarPlay Unsigned -->
           <div class="dl-card" data-cat="ios">
             <div>
               <span class="badge b-ios">iOS 非越狱 · 无 CarPlay 自签版</span>
-              <h3>NitroApex-OS-v2.0.7-NoCarPlay-Unsigned.ipa</h3>
-              <p class="dl-meta">APEX v2.0.7 纯净自签 IPA（无 CarPlay 依赖）<br/>专为非越狱 iPhone/iPad 设计，支持 AltStore / Sideloadly / 爱思助手 / ESign</p>
+              <h3>NitroApex-OS-v2.0.8-NoCarPlay-Unsigned.ipa</h3>
+              <p class="dl-meta">APEX v2.0.8 纯净自签 IPA（无 CarPlay 依赖）<br/>专为非越狱 iPhone/iPad 设计，支持 AltStore / Sideloadly / 爱思助手 / ESign</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroApex-OS-v2.0.7-NoCarPlay-Unsigned.ipa">⬇️ 下载 IPA</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroApex-OS-v2.0.8-NoCarPlay-Unsigned.ipa">⬇️ 下载 IPA</a>
           </div>
 
           <div class="dl-card" data-cat="ios">
@@ -579,17 +579,17 @@
               <h3>NitroBoost-CTRL-v1.4.7-NoCarPlay-Unsigned.ipa</h3>
               <p class="dl-meta">CTRL v1.4.7 纯净自签 IPA（无 CarPlay 依赖）<br/>移除 CarPlay 场景声明，免费 Apple ID 自签零阻力</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroBoost-CTRL-v1.4.7-NoCarPlay-Unsigned.ipa">⬇️ 下载 IPA</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroBoost-CTRL-v1.4.7-NoCarPlay-Unsigned.ipa">⬇️ 下载 IPA</a>
           </div>
 
           <!-- iOS CarPlay Unsigned -->
           <div class="dl-card" data-cat="ios">
             <div>
               <span class="badge b-ios">iOS CARPLAY · 自签版</span>
-              <h3>NitroApex-OS-v2.0.7-CarPlay-Unsigned.ipa</h3>
-              <p class="dl-meta">APEX v2.0.7 未签名加固 IPA（含 CarPlay）<br/>预留 <code>0x8000 __LINKEDIT</code> 避免自签闪退，适合含 CarPlay 权限证书</p>
+              <h3>NitroApex-OS-v2.0.8-CarPlay-Unsigned.ipa</h3>
+              <p class="dl-meta">APEX v2.0.8 未签名加固 IPA（含 CarPlay）<br/>预留 <code>0x8000 __LINKEDIT</code> 避免自签闪退，适合含 CarPlay 权限证书</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroApex-OS-v2.0.7-CarPlay-Unsigned.ipa">⬇️ 下载 IPA</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroApex-OS-v2.0.8-CarPlay-Unsigned.ipa">⬇️ 下载 IPA</a>
           </div>
 
           <div class="dl-card" data-cat="ios">
@@ -598,17 +598,17 @@
               <h3>NitroBoost-CTRL-v1.4.7-CarPlay-Unsigned.ipa</h3>
               <p class="dl-meta">CTRL v1.4.7 未签名加固 IPA（含 CarPlay）<br/>兼容 iOS 14–18+，已修复 <code>UISceneDelegate</code> 协议校验</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroBoost-CTRL-v1.4.7-CarPlay-Unsigned.ipa">⬇️ 下载 IPA</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroBoost-CTRL-v1.4.7-CarPlay-Unsigned.ipa">⬇️ 下载 IPA</a>
           </div>
 
           <!-- TrollStore & Jailbreak -->
           <div class="dl-card" data-cat="jb">
             <div>
               <span class="badge b-jb">TROLLSTORE · 巨魔商店</span>
-              <h3>NitroApex-OS-v2.0.7-iPhoneX-TrollStore.tipa</h3>
-              <p class="dl-meta">APEX v2.0.7 巨魔永久安装版，内置 XML + DER 双格式 <code>carplay-maps</code> 权限</p>
+              <h3>NitroApex-OS-v2.0.8-iPhoneX-TrollStore.tipa</h3>
+              <p class="dl-meta">APEX v2.0.8 巨魔永久安装版，内置 XML + DER 双格式 <code>carplay-maps</code> 权限</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroApex-OS-v2.0.7-iPhoneX-TrollStore.tipa">⬇️ 下载 TIPA</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroApex-OS-v2.0.8-iPhoneX-TrollStore.tipa">⬇️ 下载 TIPA</a>
           </div>
 
           <div class="dl-card" data-cat="jb">
@@ -617,25 +617,25 @@
               <h3>NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa</h3>
               <p class="dl-meta">CTRL v1.4.7 巨魔永久安装版，导入 TrollStore 即可永久使用</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa">⬇️ 下载 TIPA</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa">⬇️ 下载 TIPA</a>
           </div>
 
           <div class="dl-card" data-cat="jb">
             <div>
               <span class="badge b-jb">ROOTLESS 越狱 · DEB</span>
-              <h3>NitroApex-OS-v2.0.7-iPhoneX-JB-rootless.deb</h3>
+              <h3>NitroApex-OS-v2.0.8-iPhoneX-JB-rootless.deb</h3>
               <p class="dl-meta">适配 Dopamine / palera1n rootless 无根越狱（<code>/var/jb/Applications</code>）</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroApex-OS-v2.0.7-iPhoneX-JB-rootless.deb">⬇️ 下载 Rootless DEB</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroApex-OS-v2.0.8-iPhoneX-JB-rootless.deb">⬇️ 下载 Rootless DEB</a>
           </div>
 
           <div class="dl-card" data-cat="jb">
             <div>
               <span class="badge b-jb">ROOTFUL 越狱 · DEB</span>
-              <h3>NitroApex-OS-v2.0.7-iPhoneX-JB-rootful.deb</h3>
+              <h3>NitroApex-OS-v2.0.8-iPhoneX-JB-rootful.deb</h3>
               <p class="dl-meta">适配 checkra1n / unc0ver / Taurine 有根越狱（<code>/Applications</code>）</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroApex-OS-v2.0.7-iPhoneX-JB-rootful.deb">⬇️ 下载 Rootful DEB</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroApex-OS-v2.0.8-iPhoneX-JB-rootful.deb">⬇️ 下载 Rootful DEB</a>
           </div>
 
           <div class="dl-card" data-cat="jb">
@@ -644,7 +644,7 @@
               <h3>NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb</h3>
               <p class="dl-meta">CTRL v1.4.7 无根越狱 Debian 安装包，安装后自动刷新图标缓存</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb">⬇️ 下载 Rootless DEB</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb">⬇️ 下载 Rootless DEB</a>
           </div>
 
           <div class="dl-card" data-cat="jb">
@@ -653,16 +653,16 @@
               <h3>NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb</h3>
               <p class="dl-meta">CTRL v1.4.7 有根越狱 Debian 安装包</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb">⬇️ 下载 Rootful DEB</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb">⬇️ 下载 Rootful DEB</a>
           </div>
 
           <div class="dl-card" data-cat="jb">
             <div>
               <span class="badge b-jb">越狱 IPA · APPSYNC</span>
-              <h3>NitroApex-OS-v2.0.7-iPhoneX-JB.ipa</h3>
-              <p class="dl-meta">APEX v2.0.7 Ad-Hoc 伪签名越狱 IPA，支持 Filza / AppSync Unified 直接安装</p>
+              <h3>NitroApex-OS-v2.0.8-iPhoneX-JB.ipa</h3>
+              <p class="dl-meta">APEX v2.0.8 Ad-Hoc 伪签名越狱 IPA，支持 Filza / AppSync Unified 直接安装</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroApex-OS-v2.0.7-iPhoneX-JB.ipa">⬇️ 下载 JB IPA</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroApex-OS-v2.0.8-iPhoneX-JB.ipa">⬇️ 下载 JB IPA</a>
           </div>
 
           <div class="dl-card" data-cat="jb">
@@ -671,7 +671,7 @@
               <h3>NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa</h3>
               <p class="dl-meta">CTRL v1.4.7 Ad-Hoc 伪签名越狱 IPA，支持 Filza / AppSync Unified 直接安装</p>
             </div>
-            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.7/NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa">⬇️ 下载 JB IPA</a>
+            <a class="dl-btn" href="https://github.com/tony-wang1992/nitro-boost-control/releases/download/v2.0.8/NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa">⬇️ 下载 JB IPA</a>
           </div>
         </div>
       </div>

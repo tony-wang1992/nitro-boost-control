@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#05080c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>APEX // N₂O PROPULSION OS v2.0.7 — 超跑全息氮气座舱</title>
+  <title>APEX // N₂O PROPULSION OS v2.0.8 — 超跑全息氮气座舱</title>
   <style>
     :root {
       /* 深空黑钛座舱底色 */
@@ -122,7 +122,7 @@
     }
 
     body {
-      min-height: 100dvh;
+      min-height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -139,7 +139,10 @@
     /* 背景透视地平线网格 + 粒子速度流 + 氮气云雾画布 */
     #fx {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       z-index: 1;
@@ -149,7 +152,10 @@
     /* 点火与升挡全屏脉冲闪光层 */
     .flash {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 40;
       pointer-events: none;
       opacity: 0;
@@ -634,7 +640,9 @@
 
     .heater-ring {
       position: absolute;
-      inset: auto 0 12% 0;
+      left: 0;
+      right: 0;
+      bottom: 12%;
       height: 36%;
       background: repeating-linear-gradient(
         180deg,
@@ -730,7 +738,10 @@
 
     .cyl-ticks {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       pointer-events: none;
       background-image:
         linear-gradient(to bottom, transparent calc(25% - 1px), var(--line-dim) 25%, transparent calc(25% + 1px)),
@@ -978,20 +989,23 @@
       margin-left: 4px;
     }
 
-    /* 全息双环 SVG 容器 */
+    /* 全息双环 SVG 容器（显式宽高，100% 兼容车机旧版 WebView） */
     .dial-box {
       position: relative;
-      width: clamp(238px, 27vw, 316px);
-      aspect-ratio: 1 / 1;
+      width: var(--dial-size, 320px);
+      height: var(--dial-size, 320px);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 2px 0;
+      margin: 0 auto;
     }
 
     .dial-svg {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       overflow: visible;
@@ -1124,7 +1138,10 @@
     .spd-hero::after {
       content: attr(data-val);
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       opacity: 0;
       pointer-events: none;
     }
@@ -1563,7 +1580,10 @@
     /* ==================== 抽屉式 ECU 深度调校面板 (.settings) ==================== */
     .backdrop {
       position: fixed;
-      inset: -100vh -100vw;
+      top: -100vh;
+      right: -100vw;
+      bottom: -100vh;
+      left: -100vw;
       z-index: 25;
       background: var(--backdrop);
       opacity: 0;
@@ -1581,7 +1601,7 @@
       top: 52px;
       right: 16px;
       width: 400px;
-      max-height: calc(100dvh - 84px);
+      max-height: calc(100vh - 84px);
       overflow-y: auto;
       z-index: 30;
       background: linear-gradient(165deg, var(--elev-a) 0%, var(--elev-b) 100%);
@@ -1791,7 +1811,7 @@
       background: var(--hot-faint);
     }
 
-    /* ==================== 固定横屏缩放舞台（所有屏幕比例统一排版，零换行、零裁切、零重叠） ==================== */
+    /* ==================== 车机全分辨率自动识别自适应缩放舞台（兼容 Chromium 69+ / Android 7-15 / CarPlay） ==================== */
     html, body {
       width: 100%;
       height: 100%;
@@ -1801,7 +1821,10 @@
 
     body {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       display: block;
       padding: 0;
     }
@@ -1826,60 +1849,83 @@
     }
 
     .cockpit {
-      width: 1040px;
-      height: 480px;
+      width: 1066px;
+      height: 600px;
       max-width: none;
       display: flex;
       flex-direction: column;
-      padding: 11px 16px 9px;
+      padding: 12px 18px 10px;
+      border-radius: 18px;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
 
     .top-bar {
       flex-shrink: 0;
-      height: 40px;
+      height: 44px;
       padding-bottom: 8px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
       white-space: nowrap;
+      grid-gap: 14px;
+      gap: 14px;
     }
 
+    /* 旧版车机 WebView 兼容：所有 flex 横向/纵向间距统一采用 margin 代替 flex gap */
+    .brand-cluster { gap: 0; }
+    .brand-cluster > * + * { margin-left: 9px; }
+
+    .top-actions { gap: 0; }
+    .top-actions > * + * { margin-left: 8px; }
+
     .f1-rev-bar {
-      max-width: 400px;
+      max-width: 440px;
+      grid-gap: 3px;
+      gap: 3px;
     }
 
     .deck-grid {
       flex: 1;
       min-height: 0;
-      grid-template-columns: 262px 1fr 318px;
-      gap: 12px;
+      grid-template-columns: var(--col-left, 264px) minmax(0, 1fr) var(--col-right, 348px);
+      grid-gap: 14px;
+      gap: 14px;
     }
 
     .wing-panel,
     .center-stage {
       min-height: 0;
-      padding: 10px 11px;
-      gap: 7px;
+      padding: 11px 13px;
+      gap: 0;
+    }
+
+    .wing-panel > * + * {
+      margin-top: 9px;
     }
 
     .wing-hdr {
       flex-shrink: 0;
       white-space: nowrap;
-      font-size: 10px;
-      letter-spacing: 0.1em;
+      font-size: 11px;
+      letter-spacing: 0.11em;
       padding-bottom: 6px;
     }
 
-    /* 左翼：双瓶 + 汇流排 + 预设，纵向严格预算 */
+    /* 左翼：双瓶 + 汇流排 + 预设 */
     .tanks-stage {
+      flex: 1;
       min-height: 0;
-      gap: 8px;
+      grid-gap: 9px;
+      gap: 9px;
     }
 
     .tank-unit {
       min-height: 0;
-      padding: 7px 7px 6px;
-      gap: 5px;
+      padding: 8px 8px 7px;
+      gap: 0;
+    }
+
+    .tank-unit > * + * {
+      margin-top: 6px;
     }
 
     .t-top,
@@ -1889,17 +1935,22 @@
     }
 
     .t-id {
-      font-size: 10.5px;
-      letter-spacing: 0.02em;
+      font-size: 11px;
+      letter-spacing: 0.03em;
     }
 
     .t-badge {
-      font-size: 8.5px;
-      padding: 1px 4px;
+      font-size: 9px;
+      padding: 1.5px 5px;
     }
 
     .t-pct {
-      font-size: 17px;
+      font-size: 16px;
+    }
+
+    .t-bar {
+      font-size: 9px;
+      margin-left: 4px;
     }
 
     .cylinder-wrap {
@@ -1913,166 +1964,255 @@
 
     .manifold-flow {
       flex-shrink: 0;
-      padding: 5px 9px 7px;
+      padding: 6px 10px 8px;
     }
 
     .pipe-svg {
-      height: 22px;
+      height: 24px;
     }
 
     .res-meta {
       white-space: nowrap;
-      font-size: 10px;
+      font-size: 10.5px;
     }
 
     .quick-presets {
       flex-shrink: 0;
-      gap: 6px;
+      grid-gap: 7px;
+      gap: 7px;
     }
 
     .qp-btn {
-      padding: 4px 3px;
-      font-size: 11px;
+      padding: 6px 4px;
+      font-size: 12px;
       white-space: nowrap;
     }
 
-    /* 中置：表盘直径按纵向预算锁定 262px，中心读数严格收于内环内 */
+    .qp-btn small {
+      font-size: 9.5px;
+    }
+
+    /* 中置：自动按车机中心区尺寸计算的等比例大表盘，中心读数黄金比例居中 */
+    .center-stage {
+      justify-content: space-between;
+    }
+
     .stage-top-hud,
     .stage-bot-hud {
       flex-shrink: 0;
       white-space: nowrap;
     }
 
+    .dial-stage-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
     .dial-box {
-      width: 262px;
+      width: var(--dial-size, 336px);
+      height: var(--dial-size, 336px);
       flex-shrink: 0;
       margin: 0;
     }
 
     .dial-center {
-      margin-top: 4px;
+      margin-top: 2px;
+      width: 68%;
     }
 
     .gear-ring-badge {
-      font-size: 10.5px;
-      padding: 1px 8px;
-      margin-bottom: 3px;
-      letter-spacing: 0.1em;
+      font-size: var(--gear-font, 12px);
+      padding: 2.5px 11px;
+      margin-bottom: var(--dial-gap, 6px);
+      letter-spacing: 0.12em;
       white-space: nowrap;
+      gap: 0;
+    }
+
+    .gear-ring-badge > * + * {
+      margin-left: 6px;
     }
 
     .spd-hero {
-      font-size: 60px;
+      font-size: var(--spd-font, 76px);
+      line-height: 0.94;
     }
 
     .spd-unit-row {
-      margin-top: 2px;
+      margin-top: var(--dial-gap, 7px);
       white-space: nowrap;
+      gap: 0;
+    }
+
+    .spd-unit-row > * + * {
+      margin-left: 10px;
     }
 
     .spd-unit {
-      font-size: 13px;
+      font-size: var(--unit-font, 14.5px);
+      letter-spacing: 0.16em;
     }
 
     .rpm-readout {
-      font-size: 10.5px;
+      font-size: var(--rpm-font, 12.5px);
+      padding-left: 8px;
+      border-left: 1px solid var(--line-dim);
     }
 
     .stage-bot-hud {
-      gap: 7px;
-      padding-top: 6px;
+      grid-gap: 8px;
+      gap: 8px;
+      padding-top: 7px;
     }
 
     .mini-kpi {
-      padding: 4px 5px;
+      padding: 6px 6px;
     }
 
     .mini-kpi span {
-      font-size: 9px;
-      letter-spacing: 0.04em;
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .mini-kpi b {
-      font-size: 12.5px;
+      font-size: 13.5px;
     }
 
-    /* 右翼：示波器 + 四维遥测 + 扳机，纵向严格预算 */
+    /* 右翼：示波器 + 四维遥测 + 加大战斗机主氮气加速扳机 */
     .right-wing {
       justify-content: space-between;
     }
 
     .scope-card {
       flex-shrink: 0;
-      padding: 5px 8px 5px;
+      padding: 6px 9px 6px;
     }
 
     .scope-legend {
       white-space: nowrap;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
+    .leg-tags { gap: 0; }
+    .leg-tags > * + * { margin-left: 9px; }
+
     #scope {
-      height: 38px;
+      height: 40px;
     }
 
     .telem-grid {
       flex-shrink: 0;
-      gap: 7px;
+      grid-gap: 8px;
+      gap: 8px;
     }
 
     .t-box {
-      padding: 5px 8px;
-      gap: 2px;
+      padding: 6px 9px;
+      gap: 0;
       white-space: nowrap;
     }
 
+    .t-box > * + * {
+      margin-top: 3px;
+    }
+
     .t-val {
-      font-size: 16px;
+      font-size: 17px;
       line-height: 1.1;
     }
 
     .trigger-deck {
-      flex-shrink: 0;
-      gap: 7px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 0;
+    }
+
+    .trigger-deck > * + * {
+      margin-top: 8px;
     }
 
     .trig-mode-row {
+      flex-shrink: 0;
       white-space: nowrap;
+    }
+
+    .trig-pills {
+      grid-gap: 4px;
+      gap: 4px;
     }
 
     .tm-btn {
       white-space: nowrap;
-      padding: 3px 8px;
+      padding: 4px 10px;
+      font-size: 11px;
     }
 
+    /* 显著加大的车机专属氮气加速主控按钮 */
     .master-trigger {
-      height: 50px;
-      font-size: 16px;
+      flex: 1;
+      min-height: var(--trigger-h, 108px);
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      border-width: 2px;
+      font-size: var(--trigger-font, 23px);
       letter-spacing: 0.14em;
       white-space: nowrap;
+      box-shadow:
+        0 0 32px var(--pri-soft),
+        inset 0 1px 0 var(--glass-hi),
+        inset 0 0 18px var(--pri-faint);
+    }
+
+    .master-trigger:active:not(.locked) {
+      transform: scale(0.982);
     }
 
     .master-trigger small {
-      font-size: 8.5px;
-      margin-top: 2px;
+      font-size: 10.5px;
+      letter-spacing: 0.15em;
+      margin-top: 5px;
+    }
+
+    .aux-tactical {
+      flex-shrink: 0;
+      grid-gap: 8px;
+      gap: 8px;
     }
 
     .aux-btn {
-      height: 38px;
-      font-size: 11px;
+      height: 46px;
+      font-size: 12px;
       white-space: nowrap;
+      gap: 0;
     }
 
-    /* 底部：2 行完整日志 + 快捷键，固定高度不压缩 */
+    .aux-btn small {
+      margin-top: 2px;
+    }
+
+    /* 底部：2 行完整日志 + 车机分辨率自适应标识 + 快捷键 */
     .bottom-ribbon {
       flex-shrink: 0;
-      height: 42px;
-      margin-top: 8px;
-      padding: 4px 12px;
+      height: 44px;
+      margin-top: 10px;
+      padding: 4px 13px;
       grid-template-columns: 1fr auto;
+      grid-gap: 14px;
       gap: 14px;
     }
 
@@ -2080,8 +2220,12 @@
       height: 34px;
       max-height: 34px;
       line-height: 16px;
-      gap: 2px;
+      gap: 0;
       justify-content: center;
+    }
+
+    .ecu-log > * + * {
+      margin-top: 2px;
     }
 
     .ecu-line {
@@ -2093,13 +2237,32 @@
     .hotkeys {
       white-space: nowrap;
       flex-wrap: nowrap;
-      gap: 8px;
+      gap: 0;
+      font-size: 10.5px;
+    }
+
+    .hotkeys > * + * {
+      margin-left: 8px;
+    }
+
+    .res-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--pri-mid);
+      background: var(--pri-faint);
+      color: var(--pri);
+      font-family: var(--mono);
       font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
     }
 
     .tuning-drawer {
-      top: 50px;
-      max-height: calc(100% - 62px);
+      top: 54px;
+      max-height: calc(100% - 66px);
       -webkit-overflow-scrolling: touch;
     }
 
@@ -2138,7 +2301,7 @@
       <div class="brand-cluster">
         <span class="pulse-core" aria-hidden="true"></span>
         <span class="brand-title">APEX // N₂O</span>
-        <span class="brand-sub">OS v2.0.7</span>
+        <span class="brand-sub">OS v2.0.8</span>
       </div>
 
       <!-- 26颗双侧向中心汇聚式换挡指示灯 -->
@@ -2367,8 +2530,9 @@
         </div>
 
         <!-- 矢量双同心圆弧仪盘 (外环车速 0-480 / 内环转速 0-9000 RPM) -->
-        <div class="dial-box">
-          <svg class="dial-svg" viewBox="0 0 300 300" id="dialSvg" aria-hidden="true">
+        <div class="dial-stage-wrap" id="dialStageWrap">
+        <div class="dial-box" id="dialBox">
+          <svg class="dial-svg" viewBox="-8 -8 316 316" id="dialSvg" aria-hidden="true">
             <g id="dialTicks"></g>
             <!-- 外环车速底轨、无滤镜辉光层与动态光弧 -->
             <path class="arc-bg" id="arcSpdBg" stroke-width="10" />
@@ -2393,6 +2557,7 @@
               <span class="rpm-readout" id="rpmTxt">4150 RPM</span>
             </div>
           </div>
+        </div>
         </div>
 
         <div class="stage-bot-hud">
@@ -2494,6 +2659,7 @@
     <footer class="bottom-ribbon">
       <div class="ecu-log" id="ecuLog" aria-live="polite"></div>
       <div class="hotkeys">
+        <span class="res-badge" id="resBadge" title="自动识别车机分辨率并实时自适应排版">AUTO HUD</span>
         <span><kbd>SPACE</kbd>推进</span>
         <span><kbd>P</kbd>吹扫</span>
         <span><kbd>H</kbd>暖瓶</span>
@@ -2982,7 +3148,7 @@
           g.appendChild(line);
 
           if (isMajor) {
-            const pt = polar(DIAL.cx, DIAL.cy, DIAL.rOut - 16, deg);
+            const pt = polar(DIAL.cx, DIAL.cy, DIAL.rIn - 15, deg);
             const txt = document.createElementNS(ns, 'text');
             txt.setAttribute('x', pt.x.toFixed(1));
             txt.setAttribute('y', pt.y.toFixed(1));
@@ -3952,46 +4118,114 @@
         fx.cryo = cs.getPropertyValue('--cryo').trim();
       }
 
-      /* ==================== 固定横屏全比例无损自适应缩放引擎 ==================== */
-      const STAGE_H = 480;
-      const STAGE_MIN_W = 980;
-      const STAGE_MAX_W = 1400;
+      /* ==================== 车机分辨率自动识别 & 全比例自适应布局引擎 ==================== */
+      const STAGE_BASE_H = 600;
+      const STAGE_MIN_W = 860;
+      const STAGE_MAX_W = 1680;
       let stageScale = 1;
+      let lastDisplayInfo = '';
+
+      function classifyScreenRatio(ar) {
+        if (ar >= 2.25) return '21:9+ 超宽带鱼屏';
+        if (ar >= 1.92) return '2:1 宽幅车机';
+        if (ar >= 1.70) return '16:9 宽屏车机';
+        if (ar >= 1.54) return '16:10 车机';
+        return '4:3 紧凑车机';
+      }
 
       function fitStage() {
         const anchor = document.getElementById('stageAnchor');
         const probe = document.getElementById('safeProbe');
+        const dialWrap = document.getElementById('dialStageWrap');
+        const resBadge = document.getElementById('resBadge');
         if (!anchor || !probe) return;
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
+
+        const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+        const vh = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 720);
+        const dpr = window.devicePixelRatio || 1;
+        const physW = Math.round(vw * dpr);
+        const physH = Math.round(vh * dpr);
+
         const pr = probe.getBoundingClientRect();
         const safeL = Math.max(0, pr.left);
         const safeT = Math.max(0, pr.top);
         const safeR = Math.max(0, vw - pr.right);
         const safeB = Math.max(0, vh - pr.bottom);
-        const padX = Math.max(10, Math.round(Math.max(safeL, safeR) * 0.72));
+        const padX = Math.max(8, Math.round(Math.max(safeL, safeR) * 0.72));
         const padT = Math.max(6, Math.round(safeT * 0.8));
         const padB = Math.max(6, Math.round(safeB * 0.55));
 
         const isCarPlayOrNative =
           document.documentElement.classList.contains('carplay-screen') ||
           Boolean(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nitroSync);
-        const portrait = !isCarPlayOrNative && (vh > vw * 1.05);
-        const availW = Math.max(320, portrait ? vh - padT - padB - 12 : vw - padX * 2);
+        const portrait = !isCarPlayOrNative && (vh > vw * 1.08);
+        const availW = Math.max(320, portrait ? vh - padT - padB - 10 : vw - padX * 2);
         const availH = Math.max(240, portrait ? vw - padX * 2 : vh - padT - padB);
 
-        stageScale = Math.min(availW / STAGE_MIN_W, availH / STAGE_H);
-        const stageW = Math.round(Math.min(STAGE_MAX_W, Math.max(STAGE_MIN_W, availW / stageScale)));
-        const stageH = Math.round(Math.min(560, Math.max(STAGE_H, availH / stageScale)));
-        el.cockpit.style.width = `${stageW}px`;
-        el.cockpit.style.height = `${stageH}px`;
+        /* 自动根据车机真实宽高比构建逻辑舞台（铺满车机屏幕，不留黑边，不拉伸变形） */
+        const ar = availW / availH;
+        const idealW = Math.round(STAGE_BASE_H * ar);
+        const stageW = Math.max(STAGE_MIN_W, Math.min(STAGE_MAX_W, idealW));
+        const stageH = STAGE_BASE_H;
+
+        stageScale = Math.min(availW / stageW, availH / stageH);
+
+        /* 按屏幕宽度动态分配左反应舱 / 中主仪表 / 右遥测主控三栏比例 */
+        const colLeft = Math.round(Math.max(222, Math.min(316, stageW * 0.242)));
+        const colRight = Math.round(Math.max(296, Math.min(410, stageW * 0.324)));
+
+        const rootStyle = el.cockpit.style;
+        rootStyle.width = `${stageW}px`;
+        rootStyle.height = `${stageH}px`;
+        rootStyle.setProperty('--col-left', `${colLeft}px`);
+        rootStyle.setProperty('--col-right', `${colRight}px`);
+
+        /* 氮气加速主按钮自适应加大（车机触控黄金尺寸） */
+        const trigH = Math.round(Math.max(102, Math.min(126, stageH * 0.188)));
+        const trigFont = Math.round(Math.max(20, Math.min(25, colRight * 0.066)));
+        rootStyle.setProperty('--trigger-h', `${trigH}px`);
+        rootStyle.setProperty('--trigger-font', `${trigFont}px`);
+
         anchor.style.transform = portrait
           ? `translate(-50%, -50%) rotate(90deg) scale(${stageScale.toFixed(4)})`
           : `translate(-50%, -50%) scale(${stageScale.toFixed(4)})`;
+
+        /* 精确测算中置表盘可用区域，显式锁定宽=高并等比例缩放中心车速读数 */
+        const centerAvailW = dialWrap && dialWrap.clientWidth > 60
+          ? dialWrap.clientWidth
+          : Math.max(260, stageW - 36 - colLeft - colRight - 28 - 26);
+        const centerAvailH = dialWrap && dialWrap.clientHeight > 60
+          ? dialWrap.clientHeight
+          : 344;
+
+        const dialSize = Math.round(Math.max(210, Math.min(centerAvailW * 0.94, centerAvailH * 0.96, 372)));
+        const spdFont = Math.round(dialSize * 0.232);
+        const gearFont = Math.max(9.5, +(dialSize * 0.036).toFixed(1));
+        const unitFont = Math.max(11, +(dialSize * 0.044).toFixed(1));
+        const rpmFont = Math.max(10, +(dialSize * 0.037).toFixed(1));
+        const dialGap = Math.max(4, Math.round(dialSize * 0.02));
+
+        rootStyle.setProperty('--dial-size', `${dialSize}px`);
+        rootStyle.setProperty('--spd-font', `${spdFont}px`);
+        rootStyle.setProperty('--gear-font', `${gearFont}px`);
+        rootStyle.setProperty('--unit-font', `${unitFont}px`);
+        rootStyle.setProperty('--rpm-font', `${rpmFont}px`);
+        rootStyle.setProperty('--dial-gap', `${dialGap}px`);
+
+        /* 实时显示识别到的车机分辨率与自适应倍率 */
+        const profile = classifyScreenRatio(ar);
+        const info = `${physW}×${physH} (${profile} · ${stageScale.toFixed(2)}×)`;
+        if (resBadge) {
+          resBadge.textContent = `${physW}×${physH} AUTO`;
+          resBadge.title = `已自动适配车机分辨率: ${info}`;
+        }
+        lastDisplayInfo = info;
       }
 
       function resizeAll() {
         fitStage();
+        /* 布局回流后再校准一次表盘净尺寸，确保首次加载 100% 居中贴合 */
+        requestAnimationFrame(fitStage);
         const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         fx.w = window.innerWidth;
         fx.h = window.innerHeight;
@@ -4407,7 +4641,7 @@
           validateParams();
           saveCfg();
           Synth.beep(false);
-          logEcu('已恢复 APEX-OS v2.0.7 出厂调校参数', 'ok');
+          logEcu('已恢复 APEX-OS v2.0.8 出厂调校参数', 'ok');
         });
 
         /* 全键盘战术热键 */
@@ -4452,6 +4686,9 @@
 
         window.addEventListener('resize', resizeAll);
         window.addEventListener('orientationchange', () => setTimeout(resizeAll, 90));
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', resizeAll);
+        }
 
         /* 移动端屏幕常亮 */
         async function lockScreen() {
@@ -4482,7 +4719,7 @@
         syncControlsUI();
         validateParams();
 
-        logEcu('APEX // N₂O PROPULSION OS v2.0.7 全息座舱已上线', 'ok');
+        logEcu(`APEX // N₂O OS v2.0.8 已自动适配车机分辨率 ${lastDisplayInfo}`, 'ok');
         if (S.mode === 'real') setSpeedSource('real', true);
         else logEcu('提示: 支持 [锁止连喷 / 按住点喷] 切换 · 点击气瓶可独立开关阀门', '');
 

@@ -5,7 +5,7 @@
 **零 Xcode · 零 Android Studio · 纯 Python 手写编译器打造的跨平台车载全息氮气加速座舱**
 
 [![Live Showcase](https://img.shields.io/badge/🌐_项目介绍页-GitHub_Pages-00e5ff?style=for-the-badge)](https://tony-wang1992.github.io/nitro-boost-control/)
-[![Release](https://img.shields.io/badge/📦_成品下载-v2.0.7-ff5526?style=for-the-badge)](https://github.com/tony-wang1992/nitro-boost-control/releases/latest)
+[![Release](https://img.shields.io/badge/📦_成品下载-v2.0.8-ff5526?style=for-the-badge)](https://github.com/tony-wang1992/nitro-boost-control/releases/latest)
 [![iOS CarPlay](https://img.shields.io/badge/iOS_14--18+-CarPlay_%7C_TrollStore_%7C_JB-00ffb2?style=for-the-badge&logo=apple&logoColor=white)](#ios-安装指南)
 [![Android APK](https://img.shields.io/badge/Android_7--15-GS8_车机_%7C_v1+v2_签名-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#android-安装指南)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffc233?style=for-the-badge)](LICENSE)
@@ -48,31 +48,31 @@
 
 | 文件名 | 版本 | 包名 | 适用设备 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0.7-GS8.apk`](dist/android/NitroApex-OS-v2.0.7-GS8.apk) | v2.0.7 | `com.antigravity.nitroapex.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
+| [`NitroApex-OS-v2.0.8-GS8.apk`](dist/android/NitroApex-OS-v2.0.8-GS8.apk) | v2.0.8 | `com.antigravity.nitroapex.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
 | [`NitroBoost-CTRL-v1.4.7-GS8.apk`](dist/android/NitroBoost-CTRL-v1.4.7-GS8.apk) | v1.4.7 | `com.antigravity.nitroboost.gs8` | 传祺二代 GS8 ADiGO 车机 / Android 7.0–15.0 |
 
 ### 📱 iOS 非越狱设备无 CarPlay 标准自签版（推荐免费 Apple ID / 普通证书自签）
 
 | 文件名 | 版本 | Bundle ID | 说明 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0.7-NoCarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0.7-NoCarPlay-Unsigned.ipa) | v2.0.7 | `com.antigravity.nitroapex.os.nocp` | 纯净无 CarPlay 场景与框架依赖，专为非越狱 iPhone/iPad 自签优化 |
+| [`NitroApex-OS-v2.0.8-NoCarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0.8-NoCarPlay-Unsigned.ipa) | v2.0.8 | `com.antigravity.nitroapex.os.nocp` | 纯净无 CarPlay 场景与框架依赖，专为非越狱 iPhone/iPad 自签优化 |
 | [`NitroBoost-CTRL-v1.4.7-NoCarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4.7-NoCarPlay-Unsigned.ipa) | v1.4.7 | `com.antigravity.nitroboost.ctrl.nocp` | 移除 CarPlay 场景声明与后台定位要求，支持 AltStore / Sideloadly / 爱思助手 / ESign |
 
 ### 🍎 iOS CarPlay 未签名版（适合具备 CarPlay 权限证书自签）
 
 | 文件名 | 版本 | Bundle ID | 说明 |
 | :--- | :--- | :--- | :--- |
-| [`NitroApex-OS-v2.0.7-CarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0.7-CarPlay-Unsigned.ipa) | v2.0.7 | `com.antigravity.nitroapex.os` | 预留 `0x8000` `__LINKEDIT` 防止自签闪退，含完整 CarPlay 场景 |
+| [`NitroApex-OS-v2.0.8-CarPlay-Unsigned.ipa`](dist/NitroApex-OS-v2.0.8-CarPlay-Unsigned.ipa) | v2.0.8 | `com.antigravity.nitroapex.os` | 预留 `0x8000` `__LINKEDIT` 防止自签闪退，含完整 CarPlay 场景 |
 | [`NitroBoost-CTRL-v1.4.7-CarPlay-Unsigned.ipa`](dist/NitroBoost-CTRL-v1.4.7-CarPlay-Unsigned.ipa) | v1.4.7 | `com.antigravity.nitroboost.ctrl` | 兼容 iOS 14–18+，已修复 `UISceneDelegate` 协议校验 |
 
 ### 🔓 iOS 巨魔商店（TrollStore）与越狱版（内置 XML + DER 双格式 CarPlay 权限签名）
 
 | 文件名 | 适用环境 |
 | :--- | :--- |
-| [`NitroApex-OS-v2.0.7-iPhoneX-TrollStore.tipa`](dist/jailbreak/NitroApex-OS-v2.0.7-iPhoneX-TrollStore.tipa) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa) | **TrollStore 巨魔商店** 直接安装（永久有效） |
-| [`NitroApex-OS-v2.0.7-iPhoneX-JB.ipa`](dist/jailbreak/NitroApex-OS-v2.0.7-iPhoneX-JB.ipa) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa) | 越狱设备（AppSync Unified / Filza 安装） |
-| [`NitroApex-OS-v2.0.7-iPhoneX-JB-rootless.deb`](dist/jailbreak/NitroApex-OS-v2.0.7-iPhoneX-JB-rootless.deb) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb) | **Rootless 无根越狱**（Dopamine / palera1n rootless） |
-| [`NitroApex-OS-v2.0.7-iPhoneX-JB-rootful.deb`](dist/jailbreak/NitroApex-OS-v2.0.7-iPhoneX-JB-rootful.deb) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb) | **Rootful 有根越狱**（checkra1n / unc0ver / Taurine） |
+| [`NitroApex-OS-v2.0.8-iPhoneX-TrollStore.tipa`](dist/jailbreak/NitroApex-OS-v2.0.8-iPhoneX-TrollStore.tipa) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-TrollStore.tipa) | **TrollStore 巨魔商店** 直接安装（永久有效） |
+| [`NitroApex-OS-v2.0.8-iPhoneX-JB.ipa`](dist/jailbreak/NitroApex-OS-v2.0.8-iPhoneX-JB.ipa) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB.ipa) | 越狱设备（AppSync Unified / Filza 安装） |
+| [`NitroApex-OS-v2.0.8-iPhoneX-JB-rootless.deb`](dist/jailbreak/NitroApex-OS-v2.0.8-iPhoneX-JB-rootless.deb) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootless.deb) | **Rootless 无根越狱**（Dopamine / palera1n rootless） |
+| [`NitroApex-OS-v2.0.8-iPhoneX-JB-rootful.deb`](dist/jailbreak/NitroApex-OS-v2.0.8-iPhoneX-JB-rootful.deb) / [`NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb`](dist/jailbreak/NitroBoost-CTRL-v1.4.7-iPhoneX-JB-rootful.deb) | **Rootful 有根越狱**（checkra1n / unc0ver / Taurine） |
 
 ---
 
@@ -158,10 +158,10 @@ python verify_apks.py
 
 ### Android 安装指南
 
-1. **车机 U 盘安装（传祺二代 GS8 ADiGO 等）**：将 `NitroApex-OS-v2.0.7-GS8.apk` 拷贝至 FAT32 格式 U 盘，插入车机 USB 接口，通过车机文件管理器点击安装。
+1. **车机 U 盘安装（传祺二代 GS8 ADiGO 等）**：将 `NitroApex-OS-v2.0.8-GS8.apk` 拷贝至 FAT32 格式 U 盘，插入车机 USB 接口，通过车机文件管理器点击安装。
 2. **ADB 命令行安装**：
    ```bash
-   adb install -r dist/android/NitroApex-OS-v2.0.7-GS8.apk
+   adb install -r dist/android/NitroApex-OS-v2.0.8-GS8.apk
    ```
 3. 首次启动请允许定位权限以启用实时 GPS 车速联动。
 
@@ -175,6 +175,19 @@ python verify_apks.py
 ---
 
 ## 📝 更新日志
+
+### v2.0.8 / v1.4.7（2026-12-12）
+
+**更新原因：**
+在 **广汽传祺二代 GS8（ADiGO 14.6" 1920×1080）** 实车大屏测试中发现：
+1. 车机内置旧版 Android WebView（Chromium < 88）不支持 CSS `aspect-ratio`、`inset` 与 Flex `gap`，导致中置全息双环仪表高度塌缩（圆环缩成一团与车速比例严重失调）、加速残影偏移错位、`KM/H` 与 `RPM` 粘连。
+2. 原版右侧氮气加速主按钮高度偏小，行车过程中触控点击不够顺手。
+3. 需支持自动识别各类车机屏幕分辨率与宽高比（16:9 / 16:10 / 4:3 / 21:9+ 带鱼屏等），实现整套座舱 UI 自动铺满与等比例自适应。
+
+**更新内容：**
+- **中置全息双环仪表 & 车速比例重构**：彻底移除 `aspect-ratio`、`inset`、`100dvh` 及 Flex `gap` 兼容隐患，改为实时测算中置区净尺寸并显式锁定表盘正圆宽高，按直径黄金比例联动缩放中心车速字号、挡位徽章与 `KM/H | RPM` 读数（1920×1080 车机下实测正圆表盘达 `619×619 px`，零错位、零裁切）。
+- **氮气加速主控按钮大幅加大**：右侧主点火扳机升级为车机触控大按钮（1920×1080 下实测 `568×220 px`，高度提升超 2.2 倍），字号、发光与按压回弹同步强化。
+- **全分辨率车机自动识别自适应引擎**：自动读取车机逻辑/物理分辨率与 DPR，动态重构三联屏列宽、缩放倍率与安全区边距，全面适配 16:9、16:10、4:3 与 21:9+ 超宽车机屏，并在底部状态栏（`AUTO` 徽章）与 ECU 启动日志中实时显示识别到的分辨率。
 
 ### v2.0.7 / v1.4.7（2026-12-09）
 
